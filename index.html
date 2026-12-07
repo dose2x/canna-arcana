@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed Vault</title>
+<meta name="description" content="A seed inventory for home growers: track packs, seeds left, grow notes and strain family trees. Everything stays in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffd21f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffd21f'/%3E%3Ccircle cx='19' cy='13' r='8' fill='%23ff8cc6' stroke='%23141414' stroke-width='2.5'/%3E%3Cpath d='M5 28 12 15l7 13Z' fill='%232a62ff' stroke='%23141414' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bungee-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="topbar">
+  <span class="word">Seed Vault</span>
+  <button class="btn sm" id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button>
+</div>
+<div class="app">
+  <aside class="side" id="side" aria-label="Vault navigation">
+    <div class="brand" id="brand">
+      <p class="word">Seed<br>Vault</p>
+      <span class="tag">Your seed packs, counted.</span>
+      <button class="x close-side" id="closeSide" aria-label="Close menu"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
+    </div>
+    <div class="navgrp"><h2>Views</h2><div class="nav" id="views"></div></div>
+    <div class="navgrp"><h2>Breeders</h2><div class="nav breeders" id="breeders"></div></div>
+    <div class="navgrp"><h2>Your data</h2>
+      <div class="tools">
+        <button class="btn sm" id="exportBtn">Back up</button>
+        <button class="btn sm" id="importBtn">Import</button>
+        <button class="btn sm" id="csvBtn">Spreadsheet</button>
+        <button class="btn sm" id="sampleBtn">Sample vault</button>
+        <button class="btn sm full" id="eraseBtn">Erase vault</button>
+        <input type="file" id="fileIn" accept=".json,.csv,application/json,text/csv" hidden>
+      </div>
+    </div>
+    <div class="navgrp themeset"><h2 id="themeLbl">Appearance</h2><div class="seg" id="theme" role="group" aria-labelledby="themeLbl"><button data-theme-pick="system">System</button><button data-theme-pick="light">Light</button><button data-theme-pick="dark">Dark</button></div></div>
+    <div class="srckey" aria-label="Where a trait came from">
+      <div><span class="src mine">Mine</span> your own notes</div>
+      <div><span class="src breeder">Breeder</span> the breeder's listing</div>
+      <div><span class="src web">Web</span> other sites</div>
+    </div>
+    <p class="credit-side">Stored only in this browser. <a href="https://github.com/dose2x/seed-vault" target="_blank" rel="noopener">Open source</a> under the MIT licence.</p>
+  </aside>
+
+  <main class="main">
+    <div class="titlerow">
+      <h1 id="title">Seed Vault</h1>
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search strains, lineage, flavors, terpenes" autocomplete="off" aria-label="Search seeds"><kbd>/</kbd></label>
+    </div>
+    <p class="finding" id="finding">Opening your vault…</p>
+    <div class="actions">
+      <button class="btn primary" id="addBtn">Add seed pack</button>
+      <span class="stamp" id="stamp" role="status"><i></i><span>Loading</span></span>
+    </div>
+
+    <div id="firstRun" hidden></div>
+
+    <div id="listView">
+      <section class="stage" aria-labelledby="mapTitle" id="stage">
+        <div class="stage-head"><h2 id="mapTitle">The vault</h2><span class="hover-cap" id="cap" aria-live="polite">Every shape is a strain. Click one to open it.</span></div>
+        <div id="map"></div>
+        <div class="legend" id="legend"></div>
+        <span class="zz" aria-hidden="true"></span>
+      </section>
+      <div class="kpis" id="kpis"></div>
+      <div class="filters">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Seed type"></div>
+        <div class="toolbar">
+          <div class="seg" id="lean" role="group" aria-label="Lean"></div>
+          <button class="btn" id="facetBtn" aria-expanded="false" aria-controls="facets">Effects &amp; flavors</button>
+          <span class="spacer"></span>
+          <select class="ctl" id="sort" aria-label="Sort by">
+            <option value="name">Sort by name</option><option value="breeder">Breeder</option><option value="qty">Seeds in stock</option>
+            <option value="flowerDays">Flower time</option><option value="thcMax">THC</option><option value="yield">Yield</option>
+            <option value="growRating">Grow rating</option><option value="smokeRating">Smoke rating</option><option value="difficulty">Difficulty</option>
+          </select>
+        </div>
+        <div class="facets" id="facets"></div>
+      </div>
+      <div class="tablewrap" id="table" role="table" aria-label="Seed strains"></div>
+    </div>
+
+    <div id="familyView" hidden>
+      <section class="fam-card" aria-labelledby="pedTitle">
+        <div class="fam-head"><h2 id="pedTitle">Pedigree</h2><label for="famPick">Strain <select class="ctl" id="famPick"></select></label></div>
+        <div class="ped-wrap"><div class="ped" id="ped"></div></div>
+        <div class="relatives" id="relatives"></div>
+      </section>
+      <section class="fam-card" aria-labelledby="blTitle">
+        <div class="fam-head"><h2 id="blTitle">Bloodlines</h2><span class="dim" id="blNote" style="font-size:13px"></span></div>
+        <div id="bloodlines"></div>
+      </section>
+    </div>
+    <div id="loadNote"></div>
+    <footer class="foot"><span>Seed Vault keeps everything in this browser. Back it up now and then.</span><span><a href="https://github.com/dose2x/seed-vault" target="_blank" rel="noopener">Source on GitHub</a> · Made by <a href="https://dose2x.github.io/zephyr-dynamics/" target="_blank" rel="noopener">Zephyr Dynamics</a></span></footer>
+  </main>
+</div>
+<div id="drawerHost"></div>
+<div id="modalHost"></div>
+<script src="js/ancestors.js"></script>
+<script src="js/store.js"></script>
+<script src="js/art.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
