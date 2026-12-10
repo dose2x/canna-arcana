@@ -1,4 +1,4 @@
-# Seed Vault
+# Canna Arcana
 
 A seed inventory for home growers. Log your seed packs, count down as you pop them, keep grow notes and ratings, and see how your strains are related.
 
@@ -6,21 +6,22 @@ A seed inventory for home growers. Log your seed packs, count down as you pop th
 
 ## Features
 
-- **The vault map.** Every strain is drawn as a shape. Its lean picks the shape (Indica a circle, Sativa a triangle, Hybrid a half-moon). Its seed type picks the colour (photoperiod blue, autoflower pink, regular yellow). The seeds you have left set its size, and a striped shape means you're down to the last seed. Filters fade the shapes that don't match.
-- **Pack art.** Each strain gets its own generated seed-pack cover, drawn from its traits. The little seeds on it are the seeds you have left.
+- **A leaf for every strain.** Its lean picks the leaf: a broad, thick-fingered fan leaf for Indica, a thin-fingered one for Sativa, and half of each for Hybrid. A gold seed means the lean is still a mystery.
+- **A card for every strain.** Each strain is drawn as its own tarot-style card: its leaf in a gold halo, one moon for each week of flower (hollow when the time is counted from seed to harvest), a star for each parent, and the seeds you have left.
+- **Seed types.** Fem (feminized photoperiod), Reg (regular photoperiod) and Auto (autoflower). The Photoperiod filter shows Fem and Reg together, or either one on its own.
 - **Inventory table.** Search, filter by seed type, lean, effects, flavours and terpenes, and sort by seeds left, flower time, THC, yield, ratings or difficulty.
 - **Grow log.** Seed counts, regrow flags, grow and smoke ratings, starts, notes, and 16 traits per strain.
 - **Family tree.** Pedigrees three generations back, relatives in your vault, and the bloodlines that run through your collection. It ships with 70 reference lineages (with sources) for common parents such as OG Kush, Chemdog and Girl Scout Cookies.
 - **Backups.** Export a JSON backup or a CSV spreadsheet. Import either one, including a spreadsheet you already keep.
-- **Light and dark themes.** Works on phones.
+- **Light and dark themes** in a warm, garden-inspired look. Works on phones.
 
 ## Use it
 
 Open the hosted copy, or run it locally. It's plain HTML, CSS and JavaScript with no build step and no dependencies.
 
 ```sh
-git clone https://github.com/dose2x/seed-vault.git
-cd seed-vault
+git clone https://github.com/dose2x/canna-arcana.git
+cd canna-arcana
 python -m http.server 8000
 # open http://localhost:8000
 ```
@@ -33,7 +34,7 @@ Save your sheet as CSV with a header row. A `name` (or `strain`) column is requi
 
 `name, breeder, qty, type, dominance, flower, lineage, thc, cbd, yield, height, stretch, difficulty, terpenes, flavors, effects, resistance, tips, description, growRating, smokeRating, regrow, starts, notes`
 
-Common variations work too, such as `seeds`, `seed type`, `lean`, `flower time` and `genetics`. List columns (terpenes, flavors, effects) are comma separated. Write lineage as `Parent x Parent`.
+Common variations work too, such as `seeds`, `seed type`, `lean`, `flower time` and `genetics`. For `type`, write Fem, Reg or Auto (feminized, regular and autoflower work too). A plain "photo" is read as Fem. List columns (terpenes, flavors, effects) are comma separated. Write lineage as `Parent x Parent`.
 
 ## Privacy and security
 
@@ -42,25 +43,26 @@ Common variations work too, such as `seeds`, `seed type`, `lean`, `flower time` 
 - Imported files are validated and cleaned before anything is saved. Text is escaped when shown, links are limited to http(s), and spreadsheet exports guard against formula injection.
 - The **Photos** button opens a Google image search for the strain in a new tab. That is the only time the app sends a strain name anywhere, and only when you click it.
 
-Seed Vault is for adults where growing cannabis is legal. Check your local laws.
+Canna Arcana is for adults where growing cannabis is legal. Check your local laws.
 
 ## Project layout
 
 ```
 index.html        the page
-css/app.css       all styles (Memphis design tokens at the top)
+css/app.css       base layout and components
+css/styles.css    the Canna Arcana look: palette, dark sidebar, count cards, strain cards
 js/app.js         views, filters, the detail panel, the family tree
-js/art.js         the shape language: glyphs, the vault map, pack art
+js/art.js         the drawings: leaves, tiger-striped seeds, count-card emblems and strain cards
 js/store.js       local storage, backups, CSV, the sample vault
 js/ancestors.js   bundled reference lineages
-fonts/            Bungee and Rubik (SIL Open Font License)
+fonts/            bundled typefaces (SIL Open Font License)
 ```
 
 ## Credits
 
-- Typefaces: [Bungee](https://github.com/djrrb/Bungee) by David Jonathan Ross and [Rubik](https://github.com/googlefonts/rubik) by Hubert and Fischer, both under the SIL Open Font License (see `fonts/`).
+- Typefaces: [Fraunces](https://github.com/undercasetype/Fraunces) by Undercase Type and [Rubik](https://github.com/googlefonts/rubik) by Hubert and Fischer. Both are under the SIL Open Font License (see `fonts/`).
 - Each reference lineage in `js/ancestors.js` names its source.
-- Design inspired by the Memphis Group.
+- The look draws on tarot decks: numbered cards, gold frames, moons and stars, around real cannabis leaves and tiger-striped seeds.
 
 ## License
 

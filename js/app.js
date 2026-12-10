@@ -1,9 +1,18 @@
 (() => {
 "use strict";
-const { db, toCsv, readFile, download, SAMPLE } = window.SVStore;
+// Canna Arcana never runs inside another site's frame: a hidden frame could trick someone into
+// clicking "Erase vault" (clickjacking). GitHub Pages can't send X-Frame-Options or a
+// frame-ancestors header, so the check lives here and the app simply doesn't start.
+let framed = true; try { framed = window.top !== window.self; } catch { framed = true; }
+if (framed) {
+  const here = String(location.href).replace(/[&<>"']/g, c => "%" + c.charCodeAt(0).toString(16));
+  document.body.innerHTML = `<p style="padding:32px;font:16px/1.5 system-ui,sans-serif">Canna Arcana can't run inside another page. <a href="${here}" target="_blank" rel="noopener">Open it on its own</a>.</p>`;
+  return;
+}
+const { db, toCsv, readFile, download, SAMPLE, normType } = window.SVStore;
 const Art = window.SVArt;
 const TRAITS = [
-  ["type", "Seed type", "Photo, Auto or Regular"],
+  ["type", "Seed type", "Fem, Reg or Auto"],
   ["dominance", "Indica / sativa", "e.g. Indica-dominant hybrid (70/30)"],
   ["flower", "Flower time", "e.g. 56-63 days"],
   ["lineage", "Lineage", "Parent x Parent"],
@@ -20,7 +29,6 @@ const TRAITS = [
   ["tips", "Grow tips", "training, feeding and so on"],
   ["description", "Description", "anything else"],
 ];
-const AXIS = [42, 105]; // shared flower-window scale: 6 to 15 weeks, in days
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
@@ -28,7 +36,7 @@ const safeUrl = window.SVStore.safeUrl;
 const XSVG = '<svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12"/></svg>';
 const EXT = '<svg class="ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M4 1.5H1.5v7h7V6M6 1.5h2.5V4M8.5 1.5 4.5 5.5"/></svg>';
 
-let seeds = [], loaded = false, popped = false;
+let seeds = [], loaded = false;
 const saved = store("sv-ui") || {};
 const ui = { famPick: null, bloodOpen: new Set(), q: "", breeder: "", view: location.hash === "#family" ? "family" : "all", sort: saved.sort || "name", dir: saved.dir || 1, type: "All", lean: "All", facet: new Set(), facetsOpen: false };
 let openId = null, editKey = null, delArmed = false;
@@ -68,10 +76,17 @@ const isLow = s => typeof s.qty === "number" && s.qty <= 1;
 const isRegrow = s => /^y/i.test(s.regrow || "");
 const photosUrl = s => "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(`${s.name} ${s.breeder || ""} cannabis strain bud`);
 const plural = (n, a, b) => `${n.toLocaleString()} ${n === 1 ? a : (b || a + "s")}`;
-const typeOf = s => { const t = val(s, "type"); return ["Photo", "Auto", "Regular"].includes(t) ? t : null; };
+const typeOf = s => normType(val(s, "type"));
+const TYPE_NAME = { Fem: "Feminized photoperiod", Reg: "Regular photoperiod", Auto: "Autoflower" };
+const typeKey = s => typeOf(s) || "Unknown";
+const PHOTO = ["Fem", "Reg"];
+// ui.type: All, Photo (Fem + Reg), Fem, Reg, Auto or Unknown
+const typeMatch = (s, t) => t === "All" || (t === "Photo" ? PHOTO.includes(typeKey(s)) : typeKey(s) === t);
 const look4 = s => ({ lean: domClass(val(s, "dominance")), type: typeOf(s), last: isLow(s) });
 const LEANS = { Indica: "Indica", Sativa: "Sativa", Hybrid: "Hybrid" };
-const leanTag = dom => dom ? `<span class="lean">${Art.glyph({ lean: dom, type: "none" }, 14)}${dom}</span>` : `<span class="dim">–</span>`;
+// Each count card carries an emblem: leaf, seeds, cutting, last seed.
+const deck = n => Art.emblem(n);
+const leanTag = dom => dom ? `<span class="lean">${Art.glyph({ lean: dom, type: "none" }, 18)}${dom}</span>` : `<span class="dim">–</span>`;
 
 function sortKey(s, k) {
   switch (k) {
@@ -87,12 +102,12 @@ function sortKey(s, k) {
 }
 
 // ---------- filtering ----------
-const haystack = s => [s.name, s.breeder, s.notes, s.starts, ...TRAITS.map(([k]) => list(val(s, k)).join(" "))].join(" ").toLowerCase();
+const haystack = s => [s.name, s.breeder, s.notes, s.starts, TYPE_NAME[typeOf(s)], ...TRAITS.map(([k]) => list(val(s, k)).join(" "))].join(" ").toLowerCase();
 function passes(s, skip) {
   const words = ui.q.toLowerCase().split(/\s+/).filter(Boolean);
   if (skip !== "breeder" && ui.breeder && s.breeder !== ui.breeder) return false;
   if (skip !== "view") { if (ui.view === "low" && !isLow(s)) return false; if (ui.view === "regrow" && !isRegrow(s)) return false; if (ui.view === "thin" && !thin(s)) return false; }
-  if (skip !== "type" && ui.type !== "All" && (val(s, "type") || "Unknown") !== ui.type) return false;
+  if (skip !== "type" && !typeMatch(s, ui.type)) return false;
   if (skip !== "lean" && ui.lean !== "All" && domClass(val(s, "dominance")) !== ui.lean) return false;
   if (ui.facet.size) { const all = [...list(val(s, "effects")), ...list(val(s, "flavors")), ...list(val(s, "terpenes"))].map(x => x.toLowerCase()); for (const f of ui.facet) if (!all.includes(f)) return false; }
   if (words.length) { const h = haystack(s); for (const w of words) if (!h.includes(w)) return false; }
@@ -121,9 +136,9 @@ function renderSide() {
 }
 function renderHead(rows) {
   const low = seeds.filter(isLow);
-  const viewName = { all: loaded && !seeds.length ? "Seed Vault" : "All strains", low: "Down to one seed", regrow: "Marked to regrow", thin: "Needs more info", family: "Family tree" }[ui.view];
+  const viewName = { all: loaded && !seeds.length ? "Canna Arcana" : "All strains", low: "Down to one seed", regrow: "Marked to regrow", thin: "Needs more info", family: "Family tree" }[ui.view];
   $("#title").textContent = ui.breeder ? ui.breeder : viewName;
-  document.title = ui.breeder || ui.view !== "all" ? `${$("#title").textContent} · Seed Vault` : "Seed Vault";
+  document.title = ui.breeder || ui.view !== "all" ? `${$("#title").textContent} · Canna Arcana` : "Canna Arcana";
   if (!loaded) return;
   if (!seeds.length) { $("#finding").textContent = "A seed inventory for home growers. Count your packs, log your grows, see how your strains are related."; return; }
   $("#finding").innerHTML = low.length
@@ -134,44 +149,24 @@ function renderHead(rows) {
   const byBreeder = new Map(); for (const s of rows) if (s.breeder) byBreeder.set(s.breeder, (byBreeder.get(s.breeder) || 0) + 1);
   const topB = [...byBreeder.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
   $("#kpis").innerHTML = `
-    <div class="kpi"><span>Strains</span><b class="num">${rows.length}</b><small>${anyFilter() ? `of ${seeds.length} total` : `${seeds.filter(s => s.qty == null).length} with no count yet`}</small></div>
-    <div class="kpi"><span>Seeds in stock</span><b class="num">${seedsN}</b><small>${counted ? `about ${Math.round(seedsN / counted)} per strain` : "none counted yet"}</small></div>
-    <div class="kpi"><span>Breeders</span><b class="num">${br}</b><small title="${esc(topB?.[0] || "")}">${topB && br > 1 ? `${topB[1]} from ${esc(topB[0])}, the most` : "&nbsp;"}</small></div>
-    <div class="kpi"><span>Down to one seed</span><b class="num">${lowN ? '<i class="mark" aria-hidden="true"></i>' : ""}${lowN}</b><small>${lowN ? (zero ? `${zero} already at zero` : "one seed each") : "none running low"}</small></div>`;
-}
-function renderMap(rows) {
-  const host = $("#map"); if (!host) return;
-  const width = Math.max(280, Math.round(host.getBoundingClientRect().width || 900));
-  const inView = new Set(rows.map(s => s.id));
-  // The map shows the whole vault in the current sort; strains outside the filter fade.
-  const items = sorted(seeds).map(s => {
-    const l = look4(s), q = num(s.qty);
-    const cap = `<b>${esc(s.name)}</b> · ${esc(s.breeder || "breeder unknown")} · ${q == null ? "no count" : plural(q, "seed")}${l.lean ? " · " + l.lean : ""}${l.type ? " · " + l.type : ""}`;
-    return { id: s.id, idAttr: esc(s.id), capAttr: esc(cap), qty: q, ...l, off: !inView.has(s.id) };
-  });
-  const counts = { Photo: 0, Auto: 0, Regular: 0 }; for (const s of seeds) { const t = typeOf(s); if (t) counts[t]++; }
-  const label = `${plural(seeds.length, "strain")}: ${counts.Photo} photoperiod, ${counts.Auto} autoflower, ${counts.Regular} regular. ${rows.length < seeds.length ? `${rows.length} match the filters.` : ""}`;
-  const m = Art.map(items, width, { pop: !popped && !matchMedia("(prefers-reduced-motion: reduce)").matches, label });
-  host.innerHTML = m.svg; popped = true;
-  host.dataset.w = width;
-}
-function renderLegend() {
-  const g = (lean, type, last) => Art.glyph({ lean, type, last }, 16, "#ffffff");
-  const o = lean => Art.glyph({ lean, type: "none" }, 16, "#ffffff");
-  $("#legend").innerHTML = [
-    [o("Indica"), "Indica"], [o("Sativa"), "Sativa"], [o("Hybrid"), "Hybrid"], [o(null), "Lean unknown"],
-    [g("Indica", "Photo"), "Photoperiod"], [g("Indica", "Auto"), "Autoflower"], [g("Indica", "Regular"), "Regular"], [g("Indica", null), "Type unknown"],
-    [g("Indica", "Auto", true), "Last seed"],
-  ].map(([s, t]) => `<span>${s}${t}</span>`).join("") + `<span>Bigger shape, more seeds</span>`;
+    <div class="kpi">${deck(1)}<span>Strains</span><b class="num">${rows.length}</b><small>${anyFilter() ? `of ${seeds.length} total` : `${seeds.filter(s => s.qty == null).length} with no count yet`}</small></div>
+    <div class="kpi">${deck(2)}<span>Seeds in stock</span><b class="num">${seedsN}</b><small>${counted ? `about ${Math.round(seedsN / counted)} per strain` : "none counted yet"}</small></div>
+    <div class="kpi">${deck(3)}<span>Breeders</span><b class="num">${br}</b><small title="${esc(topB?.[0] || "")}">${topB && br > 1 ? `${topB[1]} from ${esc(topB[0])}, the most` : "&nbsp;"}</small></div>
+    <div class="kpi">${deck(4)}<span>Down to one seed</span><b class="num">${lowN ? '<i class="mark" aria-hidden="true"></i>' : ""}${lowN}</b><small>${lowN ? (zero ? `${zero} already at zero` : "one seed each") : "none running low"}</small></div>`;
 }
 function renderTabs() {
   const base = seeds.filter(s => passes(s, "type"));
-  const n = t => t === "All" ? base.length : base.filter(s => (val(s, "type") || "Unknown") === t).length;
-  const tabs = ["All", "Photo", "Auto", "Regular", "Unknown"].filter(t => t === "All" || n(t) > 0 || ui.type === t);
-  const label = { All: "All types", Photo: "Photoperiod", Auto: "Autoflower", Regular: "Regular", Unknown: "Type unknown" };
-  $("#tabs").innerHTML = tabs.map(t => `<button role="tab" data-type="${t}" aria-selected="${ui.type === t}">${t !== "All" ? `<i class="sw" style="background:${Art.typeColour(t === "Unknown" ? null : t)}"></i>` : ""}${label[t]}<span class="n">${n(t)}</span></button>`).join("");
+  const n = t => base.filter(s => typeMatch(s, t)).length;
+  const inPhoto = ["Photo", ...PHOTO].includes(ui.type);
+  const tabs = ["All", "Photo", "Auto", "Unknown"].filter(t => t === "All" || n(t) > 0 || ui.type === t || (t === "Photo" && inPhoto));
+  const label = { All: "All types", Photo: "Photoperiod", Auto: "Autoflower", Unknown: "Type unknown" };
+  const sw = t => t === "Photo" ? `linear-gradient(135deg, ${Art.typeColour("Fem")} 50%, ${Art.typeColour("Reg")} 50%)` : Art.typeColour(t === "Unknown" ? null : t);
+  $("#tabs").innerHTML = tabs.map(t => `<button role="tab" data-type="${t}" aria-selected="${t === "Photo" ? inPhoto : ui.type === t}">${t !== "All" ? `<i class="sw" style="background:${sw(t)}"></i>` : ""}${label[t]}<span class="n">${n(t)}</span></button>`).join("");
+  // Photoperiod splits into feminized and regular seeds.
+  const sub = $("#subtype"); sub.hidden = !inPhoto;
+  sub.innerHTML = inPhoto ? [["Photo", "Fem + Reg"], ["Fem", "Fem only"], ["Reg", "Reg only"]].map(([t, l]) => `<button data-type="${t}" aria-pressed="${ui.type === t}" ${t !== "Photo" ? `title="${TYPE_NAME[t]}"` : ""}>${t !== "Photo" ? `<i class="sw" style="background:${sw(t)}"></i>` : ""}${l} <span class="num" style="opacity:.7">${n(t)}</span></button>`).join("") : "";
   const lb = seeds.filter(s => passes(s, "lean"));
-  $("#lean").innerHTML = ["All", "Indica", "Hybrid", "Sativa"].map(l => `<button data-lean="${l}" aria-pressed="${ui.lean === l}">${l !== "All" ? Art.glyph({ lean: l, type: "none" }, 14) : ""}${l} <span class="num" style="opacity:.7">${l === "All" ? lb.length : lb.filter(s => domClass(val(s, "dominance")) === l).length}</span></button>`).join("");
+  $("#lean").innerHTML = ["All", "Indica", "Hybrid", "Sativa"].map(l => `<button data-lean="${l}" aria-pressed="${ui.lean === l}">${l !== "All" ? Art.glyph({ lean: l, type: "none" }, 18) : ""}${l} <span class="num" style="opacity:.7">${l === "All" ? lb.length : lb.filter(s => domClass(val(s, "dominance")) === l).length}</span></button>`).join("");
 }
 function facetCounts() {
   const c = new Map();
@@ -189,11 +184,9 @@ function renderFacets() {
 }
 function fwCell(s) {
   const fl = val(s, "flower"), r = flowerRange(fl);
-  if (!r) return `<div class="fw"><div class="track"></div><span class="val">–</span></div>`;
-  const span = AXIS[1] - AXIS[0], cl = x => Math.min(Math.max(x, AXIS[0]), AXIS[1]);
-  const left = (cl(r.lo) - AXIS[0]) / span * 100, w = Math.max((cl(r.hi) - cl(r.lo)) / span * 100, 2.5);
-  const label = r.lo === r.hi ? `${r.lo} d` : `${r.lo}–${r.hi} d`;
-  return `<div class="fw" title="${esc(fl)}${r.s2h ? " (seed to harvest)" : ""}"><div class="track"><i class="bar${r.s2h ? " s2h" : ""}" style="left:${left}%;width:${w}%"></i></div><span class="val">${label}</span></div>`;
+  if (!r) return `<span class="dim">–</span>`;
+  const label = r.lo === r.hi ? `${r.lo} days` : `${r.lo}–${r.hi} days`;
+  return `<span class="fw num" title="${esc(fl)}${r.s2h && !/seed to harvest/i.test(fl) ? " (seed to harvest)" : ""}">${label}${r.s2h ? '<span class="dim"> seed to harvest</span>' : ""}</span>`;
 }
 function renderFirstRun() {
   const empty = loaded && !seeds.length;
@@ -204,32 +197,31 @@ function renderFirstRun() {
     <div class="art">${Art.poster()}</div>
     <div class="copy">
       <h2 id="frTitle">Start your vault</h2>
-      <p>Log each seed pack once, then keep count as you pop them. Every strain turns into a shape: its lean picks the shape, its seed type the colour, the seeds you have left its size.</p>
+      <p>Log each seed pack once, then keep count as you pop them. Every strain gets its own card, drawn from its lean, its flower time, its lineage and the seeds you have left.</p>
       <div class="row"><button class="btn primary" data-act="add">Add your first pack</button><button class="btn pink" data-act="sample">Try the sample vault</button><button class="btn" data-act="import">Import a backup or CSV</button></div>
       <p class="small">Your vault is saved in this browser only. Nothing is sent anywhere. Use Back up to keep a copy.</p>
     </div></section>`;
 }
 function renderTable() {
   const rows = filtered();
-  renderHead(rows); renderTabs(); renderFacets(); renderMap(rows);
-  const cols = [["", ""], ["name", "Strain"], ["", "Type"], ["", "Lean"], ["flowerDays", "Flower window, 6–15 weeks"], ["thcMax", "THC", 1], ["", "Smell & effects"], ["growRating", "Grow / smoke", 1], ["qty", "Seeds", 1]];
+  renderHead(rows); renderTabs(); renderFacets();
+  const cols = [["name", "Strain"], ["", "Type"], ["", "Lean"], ["flowerDays", "Flower window"], ["thcMax", "THC", 1], ["", "Smell & effects"], ["growRating", "Grow / smoke", 1], ["qty", "Seeds", 1]];
   const head = `<div class="tr head" role="row">${cols.map(([k, l, r], i) => {
-    const cls = `${r ? "r" : ""} ${["", "c-name", "c-type", "c-lean", "c-fw", "c-thc", "c-flav", "c-rate", "c-qty"][i]}`;
-    return k ? `<button role="columnheader" class="${cls}" data-sort="${k}" ${ui.sort === k ? `aria-sort="${ui.dir > 0 ? "ascending" : "descending"}"` : ""}>${l}</button>` : `<span role="columnheader" class="${cls}">${l || '<span class="sr">Shape</span>'}</span>`;
+    const cls = `${r ? "r" : ""} ${["c-name", "c-type", "c-lean", "c-fw", "c-thc", "c-flav", "c-rate", "c-qty"][i]}`;
+    return k ? `<button role="columnheader" class="${cls}" data-sort="${k}" ${ui.sort === k ? `aria-sort="${ui.dir > 0 ? "ascending" : "descending"}"` : ""}>${l}</button>` : `<span role="columnheader" class="${cls}">${l}</span>`;
   }).join("")}</div>`;
   if (!loaded) {
-    $("#table").innerHTML = head + Array.from({ length: 6 }, () => `<div class="tr body loading" aria-hidden="true"><div class="bar-skel" style="height:30px"></div><div class="bar-skel" style="width:60%"></div><div class="bar-skel"></div><div class="bar-skel"></div><div class="bar-skel"></div><div class="bar-skel"></div><div class="bar-skel c-flav"></div><div class="bar-skel"></div><div class="bar-skel"></div></div>`).join("");
+    $("#table").innerHTML = head + Array.from({ length: 6 }, () => `<div class="tr body loading" aria-hidden="true"><div class="bar-skel" style="width:60%"></div><div class="bar-skel"></div><div class="bar-skel"></div><div class="bar-skel"></div><div class="bar-skel"></div><div class="bar-skel c-flav"></div><div class="bar-skel"></div><div class="bar-skel"></div></div>`).join("");
     return;
   }
   const body = rows.map(s => {
-    const type = val(s, "type"), dom = domClass(val(s, "dominance")), thc = thcMax(val(s, "thc"));
+    const type = typeOf(s), dom = domClass(val(s, "dominance")), thc = thcMax(val(s, "thc"));
     const minis = [...list(val(s, "flavors")).slice(0, 2), ...list(val(s, "effects")).slice(0, 1)];
     const g = num(s.growRating), sm = num(s.smokeRating), fd = flowerRange(val(s, "flower"));
     return `<div class="tr body${openId === s.id ? " sel" : ""}" role="row" tabindex="0" data-id="${esc(s.id)}">
-      <div role="cell">${Art.glyph(look4(s), 30)}</div>
       <div class="c-name name" role="cell"><b>${esc(s.name)}${thin(s) ? '<i class="thin" title="Fewer than 5 traits known"></i>' : ""}</b><span>${esc(s.breeder || "Breeder unknown")}</span></div>
-      <div class="c-meta" role="cell">${type ? `<span>${esc(type)}</span>` : ""}${dom ? `<span>${dom}</span>` : ""}${fd ? `<span class="num">${fd.lo === fd.hi ? fd.lo : fd.lo + "–" + fd.hi} d</span>` : ""}${thc ? `<span class="num">THC ${thc}%</span>` : ""}</div>
-      <div class="c-type type" role="cell">${type ? esc(type) : '<span class="dim">–</span>'}</div>
+      <div class="c-meta" role="cell">${type ? `<span title="${TYPE_NAME[type]}">${type}</span>` : ""}${dom ? `<span>${dom}</span>` : ""}${fd ? `<span class="num">${fd.lo === fd.hi ? fd.lo : fd.lo + "–" + fd.hi} d</span>` : ""}${thc ? `<span class="num">THC ${thc}%</span>` : ""}</div>
+      <div class="c-type type" role="cell">${type ? `<span title="${TYPE_NAME[type]}">${type}</span>` : '<span class="dim">–</span>'}</div>
       <div class="c-lean" role="cell">${leanTag(dom)}</div>
       <div class="c-fw" role="cell">${fwCell(s)}</div>
       <div class="c-thc r num" role="cell">${thc ? thc + '<span class="dim">%</span>' : '<span class="dim">–</span>'}</div>
@@ -260,7 +252,9 @@ function closeDrawer() { const last = openId; openId = null; editKey = null; $("
 function markSel() { document.querySelectorAll(".tr.body").forEach(r => r.classList.toggle("sel", r.dataset.id === openId)); }
 function packFor(s) {
   const l = look4(s), lin = lineageOf(s) || { parents: (look(s.name).anc?.parents || []) };
-  return Art.pack({ id: s.id, name: s.name, ...l, qty: num(s.qty) || 0, flowerDays: flowerDays(val(s, "flower")), parents: lin.parents.length, label: `Pack art for ${s.name}: ${l.lean || "lean unknown"}, ${l.type || "type unknown"}, ${num(s.qty) ?? "no"} seeds drawn` });
+  const fr = flowerRange(val(s, "flower"));
+  // the label goes into an attribute, so it is escaped here (the strain name can hold anything)
+  return Art.pack({ id: s.id, name: s.name, ...l, qty: num(s.qty) || 0, flowerDays: flowerDays(val(s, "flower")), s2h: !!fr?.s2h, parents: lin.parents.length, label: esc(`Card for ${s.name}: ${l.lean || "lean unknown"}, ${TYPE_NAME[l.type] || "type unknown"}, ${num(s.qty) == null ? "no seeds" : plural(num(s.qty), "seed")} drawn`) });
 }
 function renderDrawer() {
   const isNew = openId === "__new";
@@ -275,7 +269,7 @@ function renderDrawer() {
         <div class="full"><label for="nName">Strain name</label><input id="nName" class="fld" placeholder="e.g. Purple Punch" maxlength="200"></div>
         <div class="full"><label for="nBreeder">Breeder</label><input id="nBreeder" class="fld" list="breederList" placeholder="Who made the seeds" maxlength="200"><datalist id="breederList">${[...new Set(seeds.map(x => x.breeder).filter(Boolean))].sort().map(b => `<option value="${esc(b)}">`).join("")}</datalist></div>
         <div><label for="nQty">Seeds in the pack</label><input id="nQty" class="fld num" type="number" min="0" value="1"></div>
-        <div><label for="nType">Seed type</label><select id="nType" class="fld"><option value="">Not sure</option><option>Photo</option><option>Auto</option><option>Regular</option></select></div>
+        <div><label for="nType">Seed type</label><select id="nType" class="fld"><option value="">Not sure</option><option value="Fem">Fem: feminized photoperiod</option><option value="Reg">Reg: regular photoperiod</option><option value="Auto">Auto: autoflower</option></select></div>
         <div class="full"><label for="nDom">Lean</label><select id="nDom" class="fld"><option value="">Not sure</option><option>Indica</option><option value="Indica-dominant hybrid">Indica-dominant hybrid</option><option>Hybrid</option><option value="Sativa-dominant hybrid">Sativa-dominant hybrid</option><option>Sativa</option></select></div>
         <div class="full"><label for="nLineage">Lineage (optional)</label><input id="nLineage" class="fld" placeholder="Parent x Parent" maxlength="400"></div>
       </div>
@@ -296,7 +290,7 @@ function renderDrawer() {
     $("#nName").onkeydown = e => { if (e.key === "Enter") $("#nSave").click(); };
     bindClose(); return;
   }
-  const type = val(s, "type"), dom = domClass(val(s, "dominance"));
+  const type = typeOf(s), dom = domClass(val(s, "dominance"));
   const breederSrc = (s.sources || []).find(x => x.tier === "breeder" && safeUrl(x.url));
   const photoUrl = safeUrl(s.web?.photo || s.my?.photo);
   const badgeTxt = t => t === "mine" ? "Mine" : t === "breeder" ? "Breeder" : "Web";
@@ -312,15 +306,16 @@ function renderDrawer() {
       </div></div>`;
     }
     const badge = src ? (src.url ? `<a class="src ${src.tier}" href="${esc(src.url)}" target="_blank" rel="noopener" title="${esc(src.label || src.url)}">${badgeTxt(src.tier)}${EXT}</a>` : `<span class="src ${src.tier}">${badgeTxt(src.tier)}</span>`) : "";
-    return `<div class="trait"><span>${label}</span><div class="v ${shown ? "" : "none"}">${shown ? esc(shown) : "Not filled in"}</div><div class="tools">${badge}<button class="edit" data-edit="${k}" aria-label="Edit ${label}">Edit</button></div></div>`;
+    const odd = k === "type" && shown && !typeOf(s) ? ` <span class="dim">(not Fem, Reg or Auto, so it counts as type unknown)</span>` : "";
+    return `<div class="trait"><span>${label}</span><div class="v ${shown ? "" : "none"}">${shown ? esc(shown) + odd : "Not filled in"}</div><div class="tools">${badge}<button class="edit" data-edit="${k}" aria-label="Edit ${label}">Edit</button></div></div>`;
   };
   const seg = (field, opts) => `<span class="seg">${opts.map(o => `<button data-seg="${field}" data-v="${o}" aria-pressed="${(s[field] || "") === o}">${o}</button>`).join("")}</span>`;
   const score = field => { const r = num(s[field]); return `<span class="score" role="group" aria-label="${field === "growRating" ? "Grow" : "Smoke"} rating">${[1, 2, 3, 4, 5].map(n => { const on = r != null && n <= Math.round(r); return `<button data-rate="${field}" data-v="${n}" class="${on ? (n === Math.round(r) ? "top" : "on") : ""}" aria-pressed="${on && n === Math.round(r)}" aria-label="${n} of 5">${n}</button>`; }).join("")}</span>${r != null ? `<button class="clear" data-rate="${field}" data-v="">Clear</button>` : ""}`; };
   const fr = flowerRange(val(s, "flower"));
   host.innerHTML = `<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" tabindex="-1">
     <div class="cover">${packFor(s)}<button class="x" data-close aria-label="Close">${XSVG}</button></div>
-    <div class="dhead"><h2 id="dTitle">${esc(s.name)}</h2><div class="meta"><span>${esc(s.breeder || "Breeder unknown")}</span>${type ? `<span>${esc(type)}</span>` : ""}${dom ? leanTag(dom) : ""}${fr ? `<span class="num">${fr.lo === fr.hi ? fr.lo : fr.lo + "–" + fr.hi} days${fr.s2h ? " seed to harvest" : ""}</span>` : ""}${isLow(s) ? `<span class="last">${s.qty === 0 ? "Out of seeds" : "Last seed"}</span>` : ""}</div></div>
-    <div class="dlinks"><a class="btn sm" href="${photosUrl(s)}" target="_blank" rel="noopener">Photos${EXT}</a>${photoUrl ? `<a class="btn sm" href="${esc(photoUrl)}" target="_blank" rel="noopener">Breeder photo${EXT}</a>` : ""}${breederSrc ? `<a class="btn sm" href="${esc(safeUrl(breederSrc.url))}" target="_blank" rel="noopener">Breeder page${EXT}</a>` : ""}</div>
+    <div class="dhead"><h2 id="dTitle">${esc(s.name)}</h2><div class="meta"><span>${esc(s.breeder || "Breeder unknown")}</span>${type ? `<span>${TYPE_NAME[type]}</span>` : ""}${dom ? leanTag(dom) : ""}${fr ? `<span class="num">${fr.lo === fr.hi ? fr.lo : fr.lo + "–" + fr.hi} days${fr.s2h ? " seed to harvest" : ""}</span>` : ""}${isLow(s) ? `<span class="last">${s.qty === 0 ? "Out of seeds" : "Last seed"}</span>` : ""}</div></div>
+    <div class="dlinks"><a class="btn sm" href="${photosUrl(s)}" target="_blank" rel="noopener" title="Opens a Google image search for this strain">Photos${EXT}</a>${photoUrl ? `<a class="btn sm" href="${esc(photoUrl)}" target="_blank" rel="noopener">Breeder photo${EXT}</a>` : ""}${breederSrc ? `<a class="btn sm" href="${esc(safeUrl(breederSrc.url))}" target="_blank" rel="noopener">Breeder page${EXT}</a>` : ""}</div>
     <div class="dsec"><h3>My log</h3><div class="log">
       <div><span class="lbl" id="qtyLbl">Seeds in stock</span><span class="stepper"><button data-qty="-1" aria-label="One less">−</button><input id="qtyIn" type="number" min="0" value="${num(s.qty) ?? ""}" aria-labelledby="qtyLbl"><button data-qty="1" aria-label="One more">+</button></span></div>
       <div><span class="lbl">Regrow?</span>${seg("regrow", ["Yes", "Maybe", "No"])}</div>
@@ -348,7 +343,12 @@ function renderDrawer() {
     else if (t.dataset.rate) patch(s, { [t.dataset.rate]: t.dataset.v ? Number(t.dataset.v) : null });
     else if (t.dataset.edit) { editKey = t.dataset.edit; renderDrawer(); $("#edVal")?.focus(); }
     else if (t.dataset.cancel !== undefined) { editKey = null; renderDrawer(); }
-    else if (t.dataset.save) { const k = t.dataset.save, def = TRAITS.find(x => x[0] === k); const v = $("#edVal").value.trim(); const my = { ...(s.my || {}) }; if (!v) delete my[k]; else my[k] = def[3] ? list(v) : v; editKey = null; patch(s, { my }); }
+    else if (t.dataset.save) {
+      const k = t.dataset.save, def = TRAITS.find(x => x[0] === k); let v = $("#edVal").value.trim();
+      // Seed type must be one the filters understand.
+      if (k === "type" && v) { const n = normType(v); if (!n) { const h = t.closest(".editing")?.querySelector(".hint"); if (h) { h.textContent = "Use Fem, Reg or Auto (feminized, regular and autoflower work too)."; h.classList.add("err"); } $("#edVal").focus(); return; } v = n; }
+      const my = { ...(s.my || {}) }; if (!v) delete my[k]; else my[k] = def[3] ? list(v) : v; editKey = null; patch(s, { my });
+    }
     else if (t.dataset.clear) { const my = { ...(s.my || {}) }; delete my[t.dataset.clear]; editKey = null; patch(s, { my }); }
     else if (t.id === "delBtn") { if (!delArmed) { delArmed = true; renderDrawer(); } else { try { await db.doc("seeds/" + s.id).delete(); seeds = seeds.filter(x => x.id !== s.id); closeDrawer(); render(); toast("Strain deleted"); } catch (err) { toast("Couldn't delete. " + (err.message || err.code)); } } }
     else if (t.id === "delCancel") { delArmed = false; renderDrawer(); }
@@ -386,7 +386,7 @@ function modal(html, onClick) {
 }
 function ageGate() {
   if (store("sv-age") === true) return;
-  modal(`<div data-noesc><h2 id="mTitle">Adults only</h2><p>Seed Vault is a record keeper for adults who grow where it is legal. Are you 21 or older, or of legal age where you live?</p><div class="row"><button class="btn primary" data-m="yes">Yes, I am</button><button class="btn" data-m="no">No</button></div><p class="dim" id="ageNo" style="margin-top:16px" hidden>Then Seed Vault isn't for you yet. Nothing has been saved.</p></div>`,
+  modal(`<div data-noesc><h2 id="mTitle">Adults only</h2><p>Canna Arcana is a record keeper for adults who grow where it is legal. Are you 21 or older, or of legal age where you live?</p><div class="row"><button class="btn primary" data-m="yes">Yes, I am</button><button class="btn" data-m="no">No</button></div><p class="dim" id="ageNo" style="margin-top:16px" hidden>Then Canna Arcana isn't for you yet. Nothing has been saved.</p></div>`,
     (m, close) => { if (m === "yes") { store("sv-age", true); close(); } else $("#ageNo").hidden = false; });
 }
 async function importFile(file) {
@@ -405,7 +405,7 @@ function confirmErase() {
     (m, close) => { if (m === "backup") { exportBackup(); return; } if (m === "erase") { db.clear(); openId = null; $("#drawerHost").innerHTML = ""; toast("Vault erased"); } close(); });
 }
 const stampDate = () => new Date().toISOString().slice(0, 10);
-function exportBackup() { download(`seed-vault-backup-${stampDate()}.json`, JSON.stringify(db.backup(), null, 1), "application/json"); toast("Backup downloaded"); }
+function exportBackup() { download(`canna-arcana-backup-${stampDate()}.json`, JSON.stringify(db.backup(), null, 1), "application/json"); toast("Backup downloaded"); }
 function loadSample() { const plan = db.plan(SAMPLE); db.commit(plan); toast(`Sample vault loaded: ${plural(plan.clean.length, "strain")}`); }
 function act(a) {
   if (a === "add") { openId = "__new"; lastFocus = document.activeElement; renderDrawer(); }
@@ -426,15 +426,11 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-breeder]"); if (b) { ui.breeder = b.dataset.breeder; if (ui.view === "family") setView("all"); closeSide(); render(); return; }
   const pk = e.target.closest("[data-pick]"); if (pk) { ui.famPick = pk.dataset.pick; renderFamily(); $("#familyView").scrollIntoView({ block: "start" }); return; }
   const po = e.target.closest("#ped [data-open]"); if (po) { openDrawer(po.dataset.open); return; }
-  const mo = e.target.closest("#map [data-open]"); if (mo) { openDrawer(mo.dataset.open); return; }
   const bo = e.target.closest("[data-bloodmore]"); if (bo) { const k = bo.dataset.bloodmore; ui.bloodOpen.has(k) ? ui.bloodOpen.delete(k) : ui.bloodOpen.add(k); renderFamily(); return; }
   const t = e.target.closest("[data-type]"); if (t) { ui.type = t.dataset.type; render(); return; }
   const l = e.target.closest("[data-lean]"); if (l) { ui.lean = l.dataset.lean; render(); return; }
   const f = e.target.closest("[data-facet]"); if (f) { const k = f.dataset.facet; ui.facet.has(k) ? ui.facet.delete(k) : ui.facet.add(k); render(); return; }
 });
-const DEF_CAP = "Every shape is a strain. Click one to open it.";
-$("#map").addEventListener("pointerover", e => { const g = e.target.closest("[data-cap]"); if (g) $("#cap").innerHTML = g.dataset.cap; /* names inside are already escaped */ });
-$("#map").addEventListener("pointerleave", () => { $("#cap").textContent = DEF_CAP; });
 $("#facetBtn").onclick = () => { ui.facetsOpen = !ui.facetsOpen; renderFacets(); };
 function closeSide() { $("#side").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false"); }
 $("#menuBtn").onclick = () => { $("#side").classList.add("open"); $("#menuBtn").setAttribute("aria-expanded", "true"); $("#closeSide").focus(); };
@@ -446,7 +442,7 @@ $("#table").onclick = e => {
 $("#table").onkeydown = e => { const r = e.target.closest(".tr.body[data-id]"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDrawer(r.dataset.id); } };
 $("#addBtn").onclick = () => act("add");
 $("#exportBtn").onclick = () => { if (!seeds.length) { toast("The vault is empty. Nothing to back up yet."); return; } exportBackup(); };
-$("#csvBtn").onclick = () => { if (!seeds.length) { toast("The vault is empty. Nothing to export yet."); return; } download(`seed-vault-${stampDate()}.csv`, toCsv(sorted(seeds)), "text/csv"); toast("Spreadsheet downloaded"); };
+$("#csvBtn").onclick = () => { if (!seeds.length) { toast("The vault is empty. Nothing to export yet."); return; } download(`canna-arcana-${stampDate()}.csv`, toCsv(sorted(seeds)), "text/csv"); toast("Spreadsheet downloaded"); };
 $("#importBtn").onclick = () => $("#fileIn").click();
 $("#fileIn").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) { closeSide(); importFile(f); } };
 $("#sampleBtn").onclick = () => { closeSide(); loadSample(); };
@@ -646,7 +642,6 @@ function setView(v) {
 window.addEventListener("hashchange", () => { const v = location.hash === "#family" ? "family" : (ui.view === "family" ? "all" : ui.view); if (v !== ui.view) { ui.view = v; render(); } });
 let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => {
   if (ui.view === "family" && ui.famPick) { const s = seedById(ui.famPick); if (s) renderPedigree(s); }
-  else if (loaded && seeds.length && Math.abs((+$("#map").dataset.w || 0) - $("#map").getBoundingClientRect().width) > 8) renderMap(filtered());
 }, 120); });
 $("#famPick").onchange = e => { ui.famPick = e.target.value; renderFamily(); };
 
@@ -659,10 +654,10 @@ function applyTheme(pick) {
 applyTheme(store("sv-theme") || "system");
 $("#theme").onclick = e => { const b = e.target.closest("[data-theme-pick]"); if (!b) return; const pick = b.dataset.themePick; store("sv-theme", pick === "system" ? null : pick); applyTheme(pick); };
 
-// ---------- start ----------
+// ---------- brand ----------
 $("#brand").insertAdjacentHTML("afterbegin", Art.brandDeco());
-$("#stage").insertAdjacentHTML("afterbegin", Art.squig());
-renderLegend();
+
+// ---------- start ----------
 render();
 db.collection("ancestors").onSnapshot(snap => { ancestors = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); if (loaded) render(); });
 db.collection("seeds").onSnapshot(snap => {

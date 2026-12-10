@@ -1,27 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-style="arcana">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seed Vault</title>
-<meta name="description" content="A seed inventory for home growers: track packs, seeds left, grow notes and strain family trees. Everything stays in your browser.">
+<title>Canna Arcana</title>
+<meta name="description" content="Canna Arcana, a seed inventory for home growers: track packs, seeds left, grow notes and strain family trees. Everything stays in your browser.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#ffd21f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffd21f'/%3E%3Ccircle cx='19' cy='13' r='8' fill='%23ff8cc6' stroke='%23141414' stroke-width='2.5'/%3E%3Cpath d='M5 28 12 15l7 13Z' fill='%232a62ff' stroke='%23141414' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/bungee-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css">
+<meta name="theme-color" content="#1d2118">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2118'/%3E%3Cpath d='M16 5C19 8 23 13 22.4 18.5C22 23 19.6 26.5 16 26.5S10 23 9.6 18.5C9 13 13 8 16 5Z' fill='%239fb083' stroke='%23c9a45a' stroke-width='1.4'/%3E%3Cpath d='M16 9Q17.2 17 16 24' fill='none' stroke='%23c9a45a' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/fraunces-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css?v=34">
+<link rel="stylesheet" href="css/styles.css?v=34">
 </head>
 <body>
 <div class="topbar">
-  <span class="word">Seed Vault</span>
+  <span class="word"><svg class="mini-seal" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5C12 4.5 14.4 7.6 14 11C13.7 14.2 12.2 16.6 10 16.6S6.3 14.2 6 11C5.6 7.6 8 4.5 10 2.5Z"/><path class="v" d="M10 5Q10.8 10 10 14.6"/></svg>Canna Arcana</span>
   <button class="btn sm" id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button>
 </div>
 <div class="app">
   <aside class="side" id="side" aria-label="Vault navigation">
     <div class="brand" id="brand">
-      <p class="word">Seed<br>Vault</p>
-      <span class="tag">Your seed packs, counted.</span>
+      <p class="word">Canna<br>Arcana</p>
+      <span class="tag">A grower's deck of seeds</span>
       <button class="x close-side" id="closeSide" aria-label="Close menu"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
     </div>
     <div class="navgrp"><h2>Views</h2><div class="nav" id="views"></div></div>
@@ -42,12 +43,12 @@
       <div><span class="src breeder">Breeder</span> the breeder's listing</div>
       <div><span class="src web">Web</span> other sites</div>
     </div>
-    <p class="credit-side">Stored only in this browser. <a href="https://github.com/dose2x/seed-vault" target="_blank" rel="noopener">Open source</a> under the MIT licence.</p>
+    <p class="credit-side">Stored only in this browser. <a href="https://github.com/dose2x/canna-arcana" target="_blank" rel="noopener">Open source</a> under the MIT licence.</p>
   </aside>
 
   <main class="main">
     <div class="titlerow">
-      <h1 id="title">Seed Vault</h1>
+      <h1 id="title">Canna Arcana</h1>
       <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Search strains, lineage, flavors, terpenes" autocomplete="off" aria-label="Search seeds"><kbd>/</kbd></label>
     </div>
@@ -60,15 +61,9 @@
     <div id="firstRun" hidden></div>
 
     <div id="listView">
-      <section class="stage" aria-labelledby="mapTitle" id="stage">
-        <div class="stage-head"><h2 id="mapTitle">The vault</h2><span class="hover-cap" id="cap" aria-live="polite">Every shape is a strain. Click one to open it.</span></div>
-        <div id="map"></div>
-        <div class="legend" id="legend"></div>
-        <span class="zz" aria-hidden="true"></span>
-      </section>
       <div class="kpis" id="kpis"></div>
       <div class="filters">
-        <div class="tabs" id="tabs" role="tablist" aria-label="Seed type"></div>
+        <div class="typerow"><div class="tabs" id="tabs" role="tablist" aria-label="Seed type"></div><div class="seg subtype" id="subtype" role="group" aria-label="Photoperiod seeds" hidden></div></div>
         <div class="toolbar">
           <div class="seg" id="lean" role="group" aria-label="Lean"></div>
           <button class="btn" id="facetBtn" aria-expanded="false" aria-controls="facets">Effects &amp; flavors</button>
@@ -96,14 +91,14 @@
       </section>
     </div>
     <div id="loadNote"></div>
-    <footer class="foot"><span>Seed Vault keeps everything in this browser. Back it up now and then.</span><span><a href="https://github.com/dose2x/seed-vault" target="_blank" rel="noopener">Source on GitHub</a> · Made by <a href="https://dose2x.github.io/zephyr-dynamics/" target="_blank" rel="noopener">Zephyr Dynamics</a></span></footer>
+    <footer class="foot"><span>Canna Arcana keeps everything in this browser. Back it up now and then.</span><span><a href="https://github.com/dose2x/canna-arcana" target="_blank" rel="noopener">Source on GitHub</a> · Made by <a href="https://dose2x.github.io/zephyr-dynamics/" target="_blank" rel="noopener">Zephyr Dynamics</a></span></footer>
   </main>
 </div>
 <div id="drawerHost"></div>
 <div id="modalHost"></div>
-<script src="js/ancestors.js"></script>
-<script src="js/store.js"></script>
-<script src="js/art.js"></script>
-<script src="js/app.js"></script>
+<script src="js/ancestors.js?v=34"></script>
+<script src="js/store.js?v=34"></script>
+<script src="js/art.js?v=34"></script>
+<script src="js/app.js?v=34"></script>
 </body>
 </html>

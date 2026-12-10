@@ -1,4 +1,4 @@
-// Seed Vault storage: the vault lives in this browser's localStorage. Nothing is uploaded.
+// Canna Arcana storage (the key keeps its first name, so old vaults still open): the vault lives in this browser's localStorage. Nothing is uploaded.
 // The API mirrors a small document database (collection().onSnapshot, doc().set/update/delete)
 // so the app code does not care where the data lives.
 (() => {
@@ -11,6 +11,9 @@ const MAX_TEXT = 4000, MAX_STRAINS = 5000;
 const safeUrl = u => { try { const x = new URL(String(u)); return x.protocol === "https:" || x.protocol === "http:" ? x.href : null; } catch { return null; } };
 const str = (v, max = MAX_TEXT) => typeof v === "string" ? (v.trim().slice(0, max) || null) : (typeof v === "number" && Number.isFinite(v) ? String(v) : null);
 const numOrNull = v => { if (v === null || v === undefined || v === "") return null; const n = typeof v === "number" ? v : Number(String(v).trim()); return Number.isFinite(n) ? n : null; };
+// Seed types: Fem (feminized photoperiod), Reg (regular photoperiod), Auto (autoflower).
+// "Photo" on its own reads as Fem, since most photoperiod packs sold are feminized.
+const normType = v => { const t = String(v ?? "").toLowerCase(); if (!t.trim()) return null; if (/auto/.test(t)) return "Auto"; if (/\breg/.test(t)) return "Reg"; if (/fem|photo/.test(t)) return "Fem"; return null; };
 const slug = t => String(t).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "strain";
 
 // Every record that enters the vault passes through here, from the form, a backup or a spreadsheet.
@@ -23,6 +26,7 @@ function cleanTraits(o) {
       const arr = (Array.isArray(v) ? v : typeof v === "string" ? v.split(/\s*[,;]\s*/) : []).map(x => str(x, 80)).filter(Boolean).slice(0, 30);
       if (arr.length) out[k] = arr;
     } else if (k === "photo") { const u = safeUrl(v); if (u) out[k] = u; }
+    else if (k === "type") { const s = str(v, 80); if (s) out[k] = normType(s) || s; }
     else { const s = str(v); if (s) out[k] = s; }
   }
   return out;
@@ -143,7 +147,7 @@ async function readFile(file) {
   if (file.size > 5 * 1024 * 1024) throw new Error("That file is over 5 MB, which is larger than any vault backup.");
   const text = await file.text();
   if (/\.csv$/i.test(file.name) || /^[^{[]/.test(text.trim())) return parseCsv(text);
-  let data; try { data = JSON.parse(text); } catch { throw new Error("That file isn't a Seed Vault backup or a CSV spreadsheet."); }
+  let data; try { data = JSON.parse(text); } catch { throw new Error("That file isn't a Canna Arcana backup or a CSV spreadsheet."); }
   const list = Array.isArray(data) ? data : Array.isArray(data?.seeds) ? data.seeds : null;
   if (!list) throw new Error("No strains found in that file.");
   return list;
@@ -159,24 +163,24 @@ function download(name, text, type) {
 // something to show. Traits are typical published values, rounded; replace them with your own.
 const S = (name, breeder, qty, my, extra = {}) => ({ name, breeder, qty, my, notes: "Sample pack. Delete it or make it yours.", ...extra });
 const SAMPLE = [
-  S("Wedding Cake", "Sample Seed Co.", 4, { type: "Photo", dominance: "Indica-dominant hybrid", flower: "56-63 days", lineage: "Triangle Kush x Animal Mints", thc: "22-25%", flavors: ["vanilla", "pepper", "earthy"], effects: ["relaxed", "happy"], terpenes: ["limonene", "caryophyllene"], difficulty: "Medium", yield: "High" }, { growRating: 4, smokeRating: 5, regrow: "Yes" }),
-  S("Gelato 41", "Sample Seed Co.", 1, { type: "Photo", dominance: "Hybrid", flower: "56-63 days", lineage: "Sunset Sherbet x Thin Mint Cookies", thc: "21-25%", flavors: ["sweet", "berry", "citrus"], effects: ["euphoric", "relaxed"], difficulty: "Medium" }, { growRating: 4, smokeRating: 4 }),
-  S("Ice Cream Cake", "Demo Genetics", 6, { type: "Photo", dominance: "Indica-dominant hybrid", flower: "56-63 days", lineage: "Wedding Cake x Gelato 33", thc: "20-25%", flavors: ["vanilla", "sweet", "creamy"], effects: ["sleepy", "relaxed"], yield: "Medium" }),
-  S("Gorilla Glue #4", "Demo Genetics", 3, { type: "Photo", dominance: "Hybrid", flower: "56-63 days", lineage: "Chem's Sister x Sour Dubb x Chocolate Diesel", thc: "25-28%", flavors: ["diesel", "pine", "earthy"], effects: ["relaxed", "euphoric"], terpenes: ["caryophyllene", "myrcene"], difficulty: "Easy", yield: "High" }, { growRating: 5, smokeRating: 4, regrow: "Yes" }),
-  S("Sour Diesel", "Example Farms", 2, { type: "Photo", dominance: "Sativa-dominant hybrid", flower: "70-77 days", lineage: "Chemdog x Super Skunk", thc: "19-22%", flavors: ["diesel", "citrus"], effects: ["energetic", "creative"], stretch: "High", difficulty: "Medium" }),
+  S("Wedding Cake", "Sample Seed Co.", 4, { type: "Fem", dominance: "Indica-dominant hybrid", flower: "56-63 days", lineage: "Triangle Kush x Animal Mints", thc: "22-25%", flavors: ["vanilla", "pepper", "earthy"], effects: ["relaxed", "happy"], terpenes: ["limonene", "caryophyllene"], difficulty: "Medium", yield: "High" }, { growRating: 4, smokeRating: 5, regrow: "Yes" }),
+  S("Gelato 41", "Sample Seed Co.", 1, { type: "Fem", dominance: "Hybrid", flower: "56-63 days", lineage: "Sunset Sherbet x Thin Mint Cookies", thc: "21-25%", flavors: ["sweet", "berry", "citrus"], effects: ["euphoric", "relaxed"], difficulty: "Medium" }, { growRating: 4, smokeRating: 4 }),
+  S("Ice Cream Cake", "Demo Genetics", 6, { type: "Fem", dominance: "Indica-dominant hybrid", flower: "56-63 days", lineage: "Wedding Cake x Gelato 33", thc: "20-25%", flavors: ["vanilla", "sweet", "creamy"], effects: ["sleepy", "relaxed"], yield: "Medium" }),
+  S("Gorilla Glue #4", "Demo Genetics", 3, { type: "Fem", dominance: "Hybrid", flower: "56-63 days", lineage: "Chem's Sister x Sour Dubb x Chocolate Diesel", thc: "25-28%", flavors: ["diesel", "pine", "earthy"], effects: ["relaxed", "euphoric"], terpenes: ["caryophyllene", "myrcene"], difficulty: "Easy", yield: "High" }, { growRating: 5, smokeRating: 4, regrow: "Yes" }),
+  S("Sour Diesel", "Example Farms", 2, { type: "Reg", dominance: "Sativa-dominant hybrid", flower: "70-77 days", lineage: "Chemdog x Super Skunk", thc: "19-22%", flavors: ["diesel", "citrus"], effects: ["energetic", "creative"], stretch: "High", difficulty: "Medium" }),
   S("Durban Poison Auto", "Example Farms", 5, { type: "Auto", dominance: "Sativa", flower: "10-11 weeks seed to harvest", thc: "15-18%", flavors: ["anise", "sweet", "pine"], effects: ["energetic", "focused"], height: "Medium, 60-90 cm" }),
   S("Northern Lights Auto", "Example Farms", 0, { type: "Auto", dominance: "Indica", flower: "10 weeks seed to harvest", thc: "14-18%", flavors: ["earthy", "pine"], effects: ["sleepy", "relaxed"], difficulty: "Easy" }, { growRating: 3, smokeRating: 3 }),
-  S("Purple Punch", "Sample Seed Co.", 7, { type: "Photo", dominance: "Indica-dominant hybrid", flower: "49-56 days", lineage: "Larry OG x Granddaddy Purple", thc: "18-20%", flavors: ["grape", "blueberry", "sweet"], effects: ["sleepy", "happy"] }),
-  S("Slurricane", "Demo Genetics", 1, { type: "Photo", dominance: "Indica-dominant hybrid", flower: "56-63 days", lineage: "Do-Si-Dos x Purple Punch", thc: "22-26%", flavors: ["berry", "grape"], effects: ["relaxed"] }, { regrow: "Maybe" }),
-  S("Tropicana Cookies", "Sample Seed Co.", 9, { type: "Regular", dominance: "Sativa-dominant hybrid", flower: "63-70 days", lineage: "Girl Scout Cookies x Tangie", thc: "20-24%", flavors: ["orange", "citrus", "sweet"], effects: ["uplifted", "creative"] }),
-  S("GMO", "Example Farms", 4, { type: "Photo", dominance: "Indica-dominant hybrid", flower: "70-77 days", lineage: "Chemdog x Girl Scout Cookies", thc: "24-28%", flavors: ["garlic", "diesel", "savory"], effects: ["relaxed", "sleepy"], stretch: "High" }),
-  S("Permanent Marker", "Demo Genetics", 2, { type: "Photo", dominance: "Hybrid", flower: "56-63 days", thc: "24-30%", flavors: ["floral", "candy", "gas"], effects: ["euphoric", "relaxed"] }),
-  S("Super Silver Haze", "Example Farms", 3, { type: "Photo", dominance: "Sativa-dominant hybrid", flower: "70-84 days", lineage: "Skunk #1 x Haze x Northern Lights", thc: "18-23%", flavors: ["citrus", "spicy"], effects: ["energetic", "uplifted"], stretch: "High", difficulty: "Hard" }),
-  S("Skunk #1", "Sample Seed Co.", 10, { type: "Regular", dominance: "Hybrid", flower: "49-56 days", thc: "15-19%", flavors: ["skunky", "sweet"], effects: ["happy"], difficulty: "Easy", yield: "High" }),
+  S("Purple Punch", "Sample Seed Co.", 7, { type: "Fem", dominance: "Indica-dominant hybrid", flower: "49-56 days", lineage: "Larry OG x Granddaddy Purple", thc: "18-20%", flavors: ["grape", "blueberry", "sweet"], effects: ["sleepy", "happy"] }),
+  S("Slurricane", "Demo Genetics", 1, { type: "Fem", dominance: "Indica-dominant hybrid", flower: "56-63 days", lineage: "Do-Si-Dos x Purple Punch", thc: "22-26%", flavors: ["berry", "grape"], effects: ["relaxed"] }, { regrow: "Maybe" }),
+  S("Tropicana Cookies", "Sample Seed Co.", 9, { type: "Reg", dominance: "Sativa-dominant hybrid", flower: "63-70 days", lineage: "Girl Scout Cookies x Tangie", thc: "20-24%", flavors: ["orange", "citrus", "sweet"], effects: ["uplifted", "creative"] }),
+  S("GMO", "Example Farms", 4, { type: "Fem", dominance: "Indica-dominant hybrid", flower: "70-77 days", lineage: "Chemdog x Girl Scout Cookies", thc: "24-28%", flavors: ["garlic", "diesel", "savory"], effects: ["relaxed", "sleepy"], stretch: "High" }),
+  S("Permanent Marker", "Demo Genetics", 2, { type: "Fem", dominance: "Hybrid", flower: "56-63 days", thc: "24-30%", flavors: ["floral", "candy", "gas"], effects: ["euphoric", "relaxed"] }),
+  S("Super Silver Haze", "Example Farms", 3, { type: "Fem", dominance: "Sativa-dominant hybrid", flower: "70-84 days", lineage: "Skunk #1 x Haze x Northern Lights", thc: "18-23%", flavors: ["citrus", "spicy"], effects: ["energetic", "uplifted"], stretch: "High", difficulty: "Hard" }),
+  S("Skunk #1", "Sample Seed Co.", 10, { type: "Reg", dominance: "Hybrid", flower: "49-56 days", thc: "15-19%", flavors: ["skunky", "sweet"], effects: ["happy"], difficulty: "Easy", yield: "High" }),
   S("White Widow Auto", "Demo Genetics", 1, { type: "Auto", dominance: "Hybrid", flower: "10-11 weeks seed to harvest", lineage: "White Widow x Ruderalis", thc: "16-19%", flavors: ["earthy", "woody"], effects: ["euphoric"] }),
-  S("Granddaddy Purple", "Example Farms", 5, { type: "Photo", dominance: "Indica", flower: "56-70 days", lineage: "Purple Urkle x Big Bud", thc: "17-23%", flavors: ["grape", "berry"], effects: ["sleepy", "relaxed"], yield: "High" }),
+  S("Granddaddy Purple", "Example Farms", 5, { type: "Reg", dominance: "Indica", flower: "56-70 days", lineage: "Purple Urkle x Big Bud", thc: "17-23%", flavors: ["grape", "berry"], effects: ["sleepy", "relaxed"], yield: "High" }),
   S("Mystery Freebie", "", null, {}),
 ];
 
-window.SVStore = { db, toCsv, readFile, download, SAMPLE, safeUrl };
+window.SVStore = { db, toCsv, readFile, download, SAMPLE, safeUrl, normType };
 })();
