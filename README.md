@@ -6,7 +6,7 @@ A seed inventory for home growers. Log your seed packs, count down as you pop th
 
 ## Features
 
-- **A leaf for every strain.** Its lean picks the leaf: a broad, thick-fingered fan leaf for Indica, a thin-fingered one for Sativa, and half of each for Hybrid. A gold seed means the lean is still a mystery.
+- **A leaf for every strain.** Its lean picks the leaf: a broad, thick-fingered fan leaf for Indica, a thin-fingered one for Sativa, and one in between for Hybrid, with leaflets halfway between broad and thin. A gold seed means the lean is still a mystery.
 - **A card for every strain.** Each strain is drawn as its own tarot-style card: its leaf in a gold halo, one moon for each week of flower (hollow when the time is counted from seed to harvest), a star for each parent, and the seeds you have left.
 - **Seed types.** Fem (feminized photoperiod), Reg (regular photoperiod) and Auto (autoflower). The Photoperiod filter shows Fem and Reg together, or either one on its own.
 - **Inventory table.** Search, filter by seed type, lean, effects, flavours and terpenes, and sort by seeds left, flower time, THC, yield, ratings or difficulty.
@@ -23,7 +23,7 @@ Open the hosted copy, or run it locally. It's plain HTML, CSS and JavaScript wit
 git clone https://github.com/dose2x/canna-arcana.git
 cd canna-arcana
 python -m http.server 8000
-# open http://localhost:8000
+# open http://localhost:8000/app/ for the app, or http://localhost:8000 for the website
 ```
 
 New here? Choose **Try the sample vault** on the first screen to see it filled in.
@@ -39,6 +39,7 @@ Common variations work too, such as `seeds`, `seed type`, `lean`, `flower time` 
 ## Privacy and security
 
 - Everything is stored in `localStorage` under the key `seed-vault:v1`. Clearing your browser data clears the vault, so keep a backup.
+- To keep it safe, the app asks the browser for persistent storage, tracks when you last backed up (`seed-vault:meta`) and reminds you often (after the first couple of changes, then 3 days or 10 changes after each backup, whichever comes first), and can be installed as an app. On iPhone, iPad and Safari, installing matters: Safari can erase a site's data after 7 days without a visit, but not an installed app's. An installed app has its own vault, so back up in the browser and import in the app.
 - A strict Content Security Policy blocks every network connection and inline script. Fonts are bundled.
 - Imported files are validated and cleaned before anything is saved. Text is escaped when shown, links are limited to http(s), and spreadsheet exports guard against formula injection.
 - The **Photos** button opens a Google image search for the strain in a new tab. That is the only time the app sends a strain name anywhere, and only when you click it.
@@ -47,21 +48,32 @@ Canna Arcana is for adults where growing cannabis is legal. Check your local law
 
 ## Project layout
 
+The repository holds two things: the app in `app/`, and its website (home page and user guide) at the root. Served together, for example with GitHub Pages, the website is at `/` and the app at `/app/`.
+
 ```
-index.html        the page
-css/app.css       base layout and components
-css/styles.css    the Canna Arcana look: palette, dark sidebar, count cards, strain cards
-js/app.js         views, filters, the detail panel, the family tree
-js/art.js         the drawings: leaves, tiger-striped seeds, count-card emblems and strain cards
-js/store.js       local storage, backups, CSV, the sample vault
-js/ancestors.js   bundled reference lineages
-fonts/            bundled typefaces (SIL Open Font License)
+index.html             the website's home page
+guide.html             the user guide
+css/site.css           the website's styles
+js/site.js             the website's interactive parts, and its LINKS block
+favicon.svg            the website's icon
+
+app/index.html         the app
+app/css/app.css        base layout and components
+app/css/styles.css     the Canna Arcana look: palette, dark sidebar, count cards, strain cards
+app/js/app.js          views, filters, the detail panel, the family tree
+app/js/art.js          the drawings: leaves, tiger-striped seeds, count-card emblems and strain cards
+app/js/store.js        local storage, backups, CSV, the sample vault
+app/js/ancestors.js    bundled reference lineages
+app/fonts/             bundled typefaces (SIL Open Font License)
+app/manifest.webmanifest, app/icons/   lets the app be installed to a Home Screen, Dock or desktop
 ```
+
+The website draws its cards with the app's own `app/js/art.js` and uses the app's fonts, so the two always match. Its GitHub links are set in the `LINKS` block at the top of `js/site.js`.
 
 ## Credits
 
-- Typefaces: [Fraunces](https://github.com/undercasetype/Fraunces) by Undercase Type and [Rubik](https://github.com/googlefonts/rubik) by Hubert and Fischer. Both are under the SIL Open Font License (see `fonts/`).
-- Each reference lineage in `js/ancestors.js` names its source.
+- Typefaces: [Fraunces](https://github.com/undercasetype/Fraunces) by Undercase Type and [Rubik](https://github.com/googlefonts/rubik) by Hubert and Fischer. Both are under the SIL Open Font License (see `app/fonts/`).
+- Each reference lineage in `app/js/ancestors.js` names its source.
 - The look draws on tarot decks: numbered cards, gold frames, moons and stars, around real cannabis leaves and tiger-striped seeds.
 
 ## License

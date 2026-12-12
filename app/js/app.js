@@ -160,11 +160,10 @@ function renderTabs() {
   const inPhoto = ["Photo", ...PHOTO].includes(ui.type);
   const tabs = ["All", "Photo", "Auto", "Unknown"].filter(t => t === "All" || n(t) > 0 || ui.type === t || (t === "Photo" && inPhoto));
   const label = { All: "All types", Photo: "Photoperiod", Auto: "Autoflower", Unknown: "Type unknown" };
-  const sw = t => t === "Photo" ? `linear-gradient(135deg, ${Art.typeColour("Fem")} 50%, ${Art.typeColour("Reg")} 50%)` : Art.typeColour(t === "Unknown" ? null : t);
-  $("#tabs").innerHTML = tabs.map(t => `<button role="tab" data-type="${t}" aria-selected="${t === "Photo" ? inPhoto : ui.type === t}">${t !== "All" ? `<i class="sw" style="background:${sw(t)}"></i>` : ""}${label[t]}<span class="n">${n(t)}</span></button>`).join("");
+  $("#tabs").innerHTML = tabs.map(t => `<button role="tab" data-type="${t}" aria-selected="${t === "Photo" ? inPhoto : ui.type === t}">${label[t]}<span class="n">${n(t)}</span></button>`).join("");
   // Photoperiod splits into feminized and regular seeds.
   const sub = $("#subtype"); sub.hidden = !inPhoto;
-  sub.innerHTML = inPhoto ? [["Photo", "Fem + Reg"], ["Fem", "Fem only"], ["Reg", "Reg only"]].map(([t, l]) => `<button data-type="${t}" aria-pressed="${ui.type === t}" ${t !== "Photo" ? `title="${TYPE_NAME[t]}"` : ""}>${t !== "Photo" ? `<i class="sw" style="background:${sw(t)}"></i>` : ""}${l} <span class="num" style="opacity:.7">${n(t)}</span></button>`).join("") : "";
+  sub.innerHTML = inPhoto ? [["Photo", "Fem + Reg"], ["Fem", "Fem only"], ["Reg", "Reg only"]].map(([t, l]) => `<button data-type="${t}" aria-pressed="${ui.type === t}" ${t !== "Photo" ? `title="${TYPE_NAME[t]}"` : ""}>${l} <span class="num" style="opacity:.7">${n(t)}</span></button>`).join("") : "";
   const lb = seeds.filter(s => passes(s, "lean"));
   $("#lean").innerHTML = ["All", "Indica", "Hybrid", "Sativa"].map(l => `<button data-lean="${l}" aria-pressed="${ui.lean === l}">${l !== "All" ? Art.glyph({ lean: l, type: "none" }, 18) : ""}${l} <span class="num" style="opacity:.7">${l === "All" ? lb.length : lb.filter(s => domClass(val(s, "dominance")) === l).length}</span></button>`).join("");
 }
@@ -397,7 +396,12 @@ async function importFile(file) {
   modal(`<h2 id="mTitle">Import ${plural(plan.clean.length, "strain")}?</h2>
     <p>From <b>${esc(file.name)}</b>: ${plural(plan.added, "new strain")}${plan.replaced ? `, and ${plural(plan.replaced, "strain")} already in your vault will be replaced by the file's version` : ""}.${plan.skipped ? ` ${plural(plan.skipped, "row")} without a name or repeated will be skipped.` : ""}</p>
     <div class="row"><button class="btn primary" data-m="go">Import</button><button class="btn" data-m="cancel">Cancel</button></div>`,
-    (m, close) => { if (m === "go") { try { db.commit(plan); toast(`Imported ${plural(plan.clean.length, "strain")}`); } catch (e) { toast(e.message); } } close(); });
+    (m, close) => { if (m === "go") { try {
+      // Restoring a backup file into an empty vault: the vault now matches a file they already have.
+      const restoring = !seeds.length && !/\.csv$/i.test(file.name);
+      db.commit(plan); if (restoring) db.markBackedUp();
+      toast(`Imported ${plural(plan.clean.length, "strain")}`);
+    } catch (e) { toast(e.message); } } close(); });
 }
 function confirmErase() {
   modal(`<h2 id="mTitle">Erase the vault?</h2><p>This removes all ${plural(seeds.length, "strain")} from this browser. It can't be undone, so back up first if you might want them again.</p>
@@ -405,7 +409,75 @@ function confirmErase() {
     (m, close) => { if (m === "backup") { exportBackup(); return; } if (m === "erase") { db.clear(); openId = null; $("#drawerHost").innerHTML = ""; toast("Vault erased"); } close(); });
 }
 const stampDate = () => new Date().toISOString().slice(0, 10);
-function exportBackup() { download(`canna-arcana-backup-${stampDate()}.json`, JSON.stringify(db.backup(), null, 1), "application/json"); toast("Backup downloaded"); }
+function exportBackup() { download(`canna-arcana-backup-${stampDate()}.json`, JSON.stringify(db.backup(), null, 1), "application/json"); db.markBackedUp(); renderSafe(); toast("Backup file started. Check that it saved, then keep it somewhere safe."); }
+
+// ---------- keeping the vault safe ----------
+// The vault lives only in this browser, so: ask the browser to keep it (persistent storage), remind
+// people to back up, and on iPhone, iPad and Safari explain the Home Screen / Dock install, which
+// Safari's 7-day clean-up of site data does not touch.
+const DAY = 864e5;
+const ago = iso => { const t = Date.parse(iso); if (!t) return null; const d = Math.floor((Date.now() - t) / DAY); return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
+const UA = navigator.userAgent;
+const isIOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isMacSafari = !isIOS && /Macintosh/.test(UA) && /Safari\//.test(UA) && !/Chrome|Chromium|Edg\/|OPR\/|Firefox/.test(UA);
+const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const safariClears = (isIOS || isMacSafari) && !standalone;
+let persisted = null, askedToKeep = false, installEvt = null;
+async function askToKeep() {
+  if (askedToKeep || !seeds.length || !navigator.storage?.persisted) return;
+  askedToKeep = true;
+  try { persisted = await navigator.storage.persisted(); if (!persisted) persisted = await navigator.storage.persist(); } catch {}
+  renderSafe();
+}
+// Backup reminders, only when something changed since the last backup:
+//   never backed up: after 2 changes (loading the sample counts as 1), or a day after the first change
+//   backed up before: 3 days later, or after 10 changes, whichever comes first
+// "Later" hides the reminder for one day.
+const REMIND = { firstChanges: 2, firstDays: 1, days: 3, changes: 10, snoozeDays: 1 };
+function needsBackup(m) {
+  if (!seeds.length || !m.changes) return false;
+  if (!m.backedUpAt) return m.changes >= REMIND.firstChanges || Date.now() - (Date.parse(m.changedAt) || Date.now()) > REMIND.firstDays * DAY;
+  return Date.now() - Date.parse(m.backedUpAt) > REMIND.days * DAY || m.changes >= REMIND.changes;
+}
+function renderSafe() {
+  const m = db.meta(), last = ago(m.backedUpAt);
+  const note = $("#safeNote");
+  if (note) {
+    const lines = [`<b>Last backup:</b> ${last || "never"}${m.changes && seeds.length ? ` · ${plural(m.changes, "change")} since` : ""}`];
+    if (persisted === true) lines.push(`<span class="ok">This browser will keep the vault.</span>`);
+    else if (safariClears) lines.push(`<span class="warn">Safari may clear it after 7 days without a visit. ${isIOS ? "Add it to your Home Screen" : "Add it to the Dock"} to keep it.</span>`);
+    else if (persisted === false) lines.push(`<span class="warn">This browser may clear it if storage runs low. Back up now and then.</span>`);
+    note.innerHTML = lines.map(l => `<p>${l}</p>`).join("");
+  }
+  const host = $("#nudge"); if (!host) return;
+  const snoozed = (store("sv-nudge-later") || 0) > Date.now();
+  let html = "";
+  if (needsBackup(m) && !snoozed) {
+    html = `<section class="nudge" aria-labelledby="nudgeT"><div><h2 id="nudgeT">${m.backedUpAt ? `Your last backup was ${last}` : "Your vault isn't backed up yet"}</h2>
+      <p>${m.backedUpAt ? `${plural(m.changes, "change")} since then live` : "Everything you've logged lives"} only in this browser. A backup file keeps it safe if the browser's data is ever cleared.</p></div>
+      <div class="row"><button class="btn primary" data-safe="backup">Back up now</button><button class="btn" data-safe="later">Later</button></div></section>`;
+  } else if (safariClears && !store("sv-ios-tip")) {
+    const how = isIOS ? "tap <b>Share</b>, then <b>Add to Home Screen</b>" : "choose <b>File › Add to Dock</b>";
+    html = `<section class="nudge" aria-labelledby="nudgeT"><div><h2 id="nudgeT">Keep your vault on this ${isIOS ? (/iPad/.test(UA) || navigator.maxTouchPoints > 1 && !/iPhone/.test(UA) ? "iPad" : "iPhone") : "Mac"}</h2>
+      <p>Safari can erase a website's saved data after 7 days without a visit. Installed apps are kept, so ${how}.${seeds.length ? " The installed app starts with its own empty vault: back up here first, then open the installed app and import the file." : ""}</p></div>
+      <div class="row">${seeds.length ? `<button class="btn primary" data-safe="backup">Back up first</button>` : ""}<button class="btn" data-safe="tip">Got it</button></div></section>`;
+  }
+  host.innerHTML = html;
+  const ib = $("#installBtn"); if (ib) ib.hidden = !installEvt;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-safe]"); if (!b) return;
+  const k = b.dataset.safe;
+  if (k === "backup") { if (seeds.length) exportBackup(); }
+  else if (k === "later") { store("sv-nudge-later", Date.now() + REMIND.snoozeDays * DAY); renderSafe(); }
+  else if (k === "tip") { store("sv-ios-tip", true); renderSafe(); }
+});
+// A backup or a "Later" in another open tab updates this tab's reminder too.
+window.addEventListener("storage", e => { if (e.key === "seed-vault:meta" || e.key === "sv-nudge-later") renderSafe(); });
+// Chrome, Edge and Android offer a proper install; Safari users get the instructions above.
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; renderSafe(); });
+window.addEventListener("appinstalled", () => { installEvt = null; renderSafe(); toast("Installed. Your vault is kept with the app."); });
+$("#installBtn").onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; renderSafe(); };
 function loadSample() { const plan = db.plan(SAMPLE); db.commit(plan); toast(`Sample vault loaded: ${plural(plan.clean.length, "strain")}`); }
 function act(a) {
   if (a === "add") { openId = "__new"; lastFocus = document.activeElement; renderDrawer(); }
@@ -666,7 +738,7 @@ db.collection("seeds").onSnapshot(snap => {
   if (!loaded || /^(Nothing saved yet|Saved in this browser|Loading)$/.test(st)) stamp(seeds.length ? "Saved in this browser" : "Nothing saved yet");
   loaded = true;
   if (openId && openId !== "__new" && !seedById(openId)) { openId = null; $("#drawerHost").innerHTML = ""; }
-  render();
+  render(); renderSafe(); askToKeep();
 });
 ageGate();
 })();

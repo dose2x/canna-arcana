@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User guide · Canna Arcana</title>
+<meta name="description" content="How to use Canna Arcana: adding seed packs, the grow log, filters, family trees, importing a spreadsheet and keeping backups.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#151a2c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="app/fonts/fraunces-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="app/fonts/rubik-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?v=3">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="./"><span data-seal></span>Canna Arcana</a>
+    <nav class="nav" aria-label="Main">
+      <a href="./#keeps">What it does</a>
+      <a href="./#start">Get started</a>
+      <a href="./#privacy">Privacy</a>
+      <a href="./#faq">Questions</a>
+      <a href="guide.html" aria-current="page">Guide</a>
+    </nav>
+    <div class="hdr-act">
+      <a class="link-gh" data-link="github">GitHub</a>
+      <a class="btn primary sm" data-link="app">Open the app</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="ghero">
+  <div class="wrap">
+    <h1>User guide</h1>
+    <p>Everything Canna Arcana does and how to use it. Read it top to bottom, or jump to what you need.</p>
+  </div>
+</section>
+
+<div class="wrap guide">
+  <aside class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#first">First visit</a></li>
+      <li><a href="#add">Adding seed packs</a></li>
+      <li><a href="#cards">Leaves and cards</a></li>
+      <li><a href="#find">Finding strains</a></li>
+      <li><a href="#log">The grow log</a></li>
+      <li><a href="#family">Family trees</a></li>
+      <li><a href="#safe">Saving and safekeeping</a></li>
+      <li><a href="#backups">Backups</a></li>
+      <li><a href="#import">Importing a sheet</a></li>
+      <li><a href="#devices">Devices and themes</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+    </ol>
+  </aside>
+
+  <article class="doc">
+    <section id="first">
+      <h2>Your first visit</h2>
+      <p>Open Canna Arcana in any modern browser. There's no sign-up. The first screen offers three ways in:</p>
+      <ul>
+        <li><strong>Add seed pack</strong> to start your vault by hand.</li>
+        <li><strong>Import</strong> to bring in a backup file or a spreadsheet you already keep.</li>
+        <li><strong>Try the sample vault</strong> to see it filled with 17 made-up packs. Delete them, or edit them into your own, whenever you're ready.</li>
+      </ul>
+      <div class="callout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><p>The sample vault is the fastest way to learn the app. Everything you see in this guide is in it.</p></div>
+    </section>
+
+    <section id="add">
+      <h2>Adding seed packs</h2>
+      <p>Choose <strong>Add seed pack</strong> and fill in what you know. Only the strain name is required; everything else can wait.</p>
+      <table class="tbl">
+        <thead><tr><th>Field</th><th>What to put in it</th></tr></thead>
+        <tbody>
+          <tr><td>Name and breeder</td><td>The strain and the seed company that made it.</td></tr>
+          <tr><td>Seeds</td><td>How many are in the pack right now.</td></tr>
+          <tr><td>Seed type</td><td><strong>Fem</strong> (feminized photoperiod), <strong>Reg</strong> (regular photoperiod) or <strong>Auto</strong> (autoflower).</td></tr>
+          <tr><td>Lean</td><td>Indica, Sativa or Hybrid, or a phrase like <i>Indica-dominant hybrid</i>.</td></tr>
+          <tr><td>Flower time</td><td>Such as <code>56-63 days</code> or <code>8-9 weeks</code>. For autos, <code>10 weeks seed to harvest</code>.</td></tr>
+          <tr><td>Lineage</td><td>The parents, written <code>Parent x Parent</code>. This draws the family tree.</td></tr>
+          <tr><td>Traits</td><td>THC, CBD, yield, height, stretch, difficulty, terpenes, flavors, effects, resistance, tips and a description.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="cards">
+      <h2>Leaves and cards</h2>
+      <p>Every strain gets a small leaf in the ledger. Its shape tells you the lean at a glance.</p>
+      <div class="leans">
+        <figure><span data-glyph-lg="Indica"></span><figcaption>Indica<span>Broad, thick fingers</span></figcaption></figure>
+        <figure><span data-glyph-lg="Sativa"></span><figcaption>Sativa<span>Thin, many fingers</span></figcaption></figure>
+        <figure><span data-glyph-lg="Hybrid"></span><figcaption>Hybrid<span>In between</span></figcaption></figure>
+        <figure><span data-glyph-lg=""></span><figcaption>Unknown<span>A gold seed, a mystery</span></figcaption></figure>
+      </div>
+      <p>Open a strain and it's drawn as its own tarot-style card. The same strain always gets the same card.</p>
+      <div class="mini-card" data-guide-card></div>
+      <ul>
+        <li><strong>The leaf</strong> in the gold halo is the lean.</li>
+        <li><strong>The moons</strong> count the weeks of flower, waxing to full. They stay hollow when the time is counted from seed to harvest, as with most autos.</li>
+        <li><strong>The seeds</strong> on the left are the seeds left in the pack. A dotted ring means it's the last one.</li>
+        <li><strong>The stars</strong> on the right are the parents in its lineage.</li>
+      </ul>
+      <p>Want to play with it? <a href="./">Change the card on the home page</a> and its labels update.</p>
+    </section>
+
+    <section id="find">
+      <h2>Finding strains</h2>
+      <p>Press <code>/</code> anywhere to jump to search. It looks through names, breeders, lineage, flavors and terpenes.</p>
+      <h3>Filters</h3>
+      <ul>
+        <li><strong>Seed type tabs.</strong> All, Photoperiod, Autoflower and Type unknown. Photoperiod can show Fem and Reg together, or either one alone.</li>
+        <li><strong>Lean.</strong> Narrow to Indica, Hybrid or Sativa.</li>
+        <li><strong>Effects and flavors.</strong> Open the panel to filter by effects, flavors and terpenes.</li>
+      </ul>
+      <h3>Views</h3>
+      <ul>
+        <li><strong>All strains</strong>, your whole ledger.</li>
+        <li><strong>Down to one seed</strong>, the packs about to run out.</li>
+        <li><strong>Marked to regrow</strong>, the keepers.</li>
+        <li><strong>Needs more info</strong>, strains with gaps to fill in.</li>
+        <li><strong>Breeders</strong> in the sidebar list one view per seed company.</li>
+      </ul>
+      <h3>Sorting</h3>
+      <p>Sort by name, breeder, seeds in stock, flower time, THC, yield, grow rating, smoke rating or difficulty.</p>
+    </section>
+
+    <section id="log">
+      <h2>The grow log</h2>
+      <p>Select any strain to open its card and log. Changes save as you make them.</p>
+      <ul>
+        <li><strong>Seeds in stock.</strong> Tap <strong>−</strong> each time you pop one. The vault's counts update right away.</li>
+        <li><strong>Regrow?</strong> Yes, Maybe or No.</li>
+        <li><strong>Grow and smoke ratings</strong> from one to five.</li>
+        <li><strong>Starts and grows</strong> for dates and germination results, like <i>Popped 3 on 11/2, 2 sprouted</i>.</li>
+        <li><strong>Notes</strong> for anything else.</li>
+      </ul>
+      <h3>Where a trait came from</h3>
+      <p>Each trait carries a small tag so you know how far to trust it: <strong>Mine</strong> for your own notes, <strong>Breeder</strong> for the breeder's listing, and <strong>Web</strong> for other sites. Your own observations always win.</p>
+      <p>The <strong>Photos</strong> button opens an image search for the strain in a new tab.</p>
+    </section>
+
+    <section id="family">
+      <h2>Family trees</h2>
+      <p>Open <strong>Family tree</strong> in the sidebar and pick a strain. Canna Arcana draws its pedigree up to three generations back, using the lineage you wrote plus 70 bundled reference lineages for common parents like OG Kush, Chemdog and Girl Scout Cookies. Each reference names its source.</p>
+      <ul>
+        <li>Ancestors that are also <strong>in your vault</strong> are highlighted. Select one to jump to it.</li>
+        <li><strong>Relatives</strong> lists strains in your vault that share a parent.</li>
+        <li><strong>Bloodlines</strong> ranks the ancestors that run through your whole collection.</li>
+      </ul>
+      <div class="callout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><p>Write lineage as <code>Parent x Parent</code>. Three-way crosses work too: <code>Chem's Sister x Sour Dubb x Chocolate Diesel</code>.</p></div>
+    </section>
+
+    <section id="safe">
+      <h2>Saving and safekeeping</h2>
+      <p>There's no save button. Every change is saved the moment you make it, in the browser you're using, and the stamp under <strong>Add seed pack</strong> shows when. Open the same address in the same browser later and your vault is right where you left it.</p>
+      <p>Because the vault lives only in that browser, Canna Arcana does three things to keep it safe:</p>
+      <ul>
+        <li><strong>It asks the browser to keep the vault.</strong> Most browsers then won't clear it on their own to free up space. The sidebar, under <strong>Your data</strong>, shows whether the browser agreed.</li>
+        <li><strong>It reminds you to back up.</strong> Once you've made changes, a reminder appears above your counts: after your first couple of changes, then again 3 days after each backup or after 10 changes, whichever comes first. &ldquo;Later&rdquo; hides it for a day. The sidebar always shows when you last backed up.</li>
+        <li><strong>It can be installed as an app.</strong> An installed app keeps its data like any other app on your device, and opens in its own window.</li>
+      </ul>
+      <h3>Installing it</h3>
+      <table class="tbl">
+        <thead><tr><th>Device</th><th>How</th></tr></thead>
+        <tbody>
+          <tr><td>iPhone and iPad</td><td>Open it in Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</td></tr>
+          <tr><td>Mac with Safari</td><td>Choose <strong>File › Add to Dock</strong>.</td></tr>
+          <tr><td>Android</td><td>In Chrome, open the menu and choose <strong>Add to Home screen</strong> or <strong>Install app</strong>.</td></tr>
+          <tr><td>Windows, Mac and Linux with Chrome or Edge</td><td>Choose <strong>Install as an app</strong> under <strong>Your data</strong>, or the install icon in the address bar.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17v.01"/></svg><p><strong>On iPhone, iPad and Safari:</strong> Safari can erase a website's saved data after 7 days without a visit. Install it to keep your vault. The installed app starts with its own empty vault, so back up in the browser first, then open the installed app and choose <strong>Import</strong>.</p></div>
+      <h3>Things that still erase a vault</h3>
+      <ul>
+        <li>Clearing your browser's history, cookies or site data.</li>
+        <li>Using a private or incognito window. Its vault is gone when the window closes.</li>
+        <li>Uninstalling the installed app.</li>
+      </ul>
+      <p>A backup file survives all of these. Keep the latest one somewhere safe, like a cloud drive or email to yourself.</p>
+    </section>
+
+    <section id="backups">
+      <h2>Backups</h2>
+      <p>Your vault lives only in your browser, so a backup file is your safety net. Find these under <strong>Your data</strong> in the sidebar.</p>
+      <table class="tbl">
+        <thead><tr><th>Button</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Back up</td><td>Saves a <code>.json</code> file of the entire vault. Importing it restores everything exactly. This also resets the backup reminder.</td></tr>
+          <tr><td>Spreadsheet</td><td>Saves a <code>.csv</code> file you can open in Excel, Numbers or Google Sheets.</td></tr>
+          <tr><td>Import</td><td>Reads a backup or a spreadsheet back in.</td></tr>
+          <tr><td>Sample vault</td><td>Loads the made-up example packs.</td></tr>
+          <tr><td>Install as an app</td><td>Appears in Chrome and Edge when the app can be installed. See <a href="#safe">Installing it</a>.</td></tr>
+          <tr><td>Erase vault</td><td>Deletes everything in this browser. Back up first.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17v.01"/></svg><p>Clearing your browser's site data also clears the vault. Make a backup after any big session of edits.</p></div>
+    </section>
+
+    <section id="import">
+      <h2>Importing a spreadsheet</h2>
+      <p>Already keep your seeds in a sheet? Save it as CSV with a header row, then choose <strong>Import</strong>. A <code>name</code> (or <code>strain</code>) column is required. These columns are recognised:</p>
+      <div class="colgrid">
+        <code class="req">name</code><code>breeder</code><code>qty</code><code>type</code><code>dominance</code><code>flower</code><code>lineage</code><code>thc</code><code>cbd</code><code>yield</code><code>height</code><code>stretch</code><code>difficulty</code><code>terpenes</code><code>flavors</code><code>effects</code><code>resistance</code><code>tips</code><code>description</code><code>growRating</code><code>smokeRating</code><code>regrow</code><code>starts</code><code>notes</code>
+      </div>
+      <h3>Tips for a clean import</h3>
+      <ul>
+        <li>Common variations work, such as <code>seeds</code>, <code>seed type</code>, <code>lean</code>, <code>flower time</code> and <code>genetics</code>.</li>
+        <li>For <code>type</code>, write Fem, Reg or Auto. <i>Feminized</i>, <i>regular</i> and <i>autoflower</i> work too, and a plain <i>photo</i> is read as Fem.</li>
+        <li>Separate list columns (terpenes, flavors, effects) with commas.</li>
+        <li>Write lineage as <code>Parent x Parent</code>.</li>
+      </ul>
+      <p>Imported files are checked and cleaned before anything is saved.</p>
+    </section>
+
+    <section id="devices">
+      <h2>Devices and themes</h2>
+      <p>Canna Arcana works on phones, tablets and computers. Each browser, and each installed copy, keeps its own vault. To move between them, <strong>Back up</strong> on one and <strong>Import</strong> on the other.</p>
+      <p>Under <strong>Appearance</strong>, choose <strong>System</strong> to follow your device, or pin it to <strong>Light</strong> or <strong>Dark</strong>.</p>
+      <h3>Running your own copy</h3>
+      <p>It's plain HTML, CSS and JavaScript with no build step. Any static web server will do:</p>
+      <div class="code"><button class="copy" type="button" data-copy="code2">Copy</button><pre id="code2"><span data-clone>git clone https://github.com/dose2x/canna-arcana.git</span>
+cd canna-arcana
+python -m http.server 8000
+<span class="c"># then open http://localhost:8000/app/</span></pre></div>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy and security</h2>
+      <ul>
+        <li>Everything is stored in your browser's <code>localStorage</code>. There are no accounts, no server and no analytics.</li>
+        <li>A strict Content Security Policy blocks every network connection and inline script. Fonts are bundled.</li>
+        <li>Imported files are validated and cleaned. Text is escaped when shown, links are limited to http(s), and spreadsheet exports guard against formula injection.</li>
+        <li>The <strong>Photos</strong> button is the only time a strain name leaves the app, and only when you click it.</li>
+      </ul>
+      <div class="callout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><p>Canna Arcana is for adults where growing cannabis is legal. Check your local laws.</p></div>
+      <div class="next"><a class="back" href="./">Back to the home page</a><a class="btn primary" data-link="app">Open Canna Arcana</a></div>
+    </section>
+  </article>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-cta">
+      <p>Open the app and choose <b>Try the sample vault</b> to see it filled in.</p>
+      <a class="btn primary" data-link="app">Open the app</a>
+    </div>
+    <div class="foot-grid">
+      <div><a class="logo" href="./"><span data-seal></span>Canna Arcana</a><p class="tip">Free, and always will be. If it earns a spot in your grow room, you can <a data-link="coffee">buy the maker a coffee</a>.</p></div>
+      <ul><li><a href="./">Home</a></li><li><a href="#import">Importing a sheet</a></li><li><a href="#backups">Backups</a></li></ul>
+      <ul><li><a data-link="github">Source on GitHub</a></li><li><a data-link="license">MIT license</a></li><li><a data-link="issues">Report an issue</a></li></ul>
+    </div>
+    <p class="legal">© <span data-year>2026</span> Canna Arcana · For adults where growing cannabis is legal. Canna Arcana does not sell or supply seeds.</p>
+  </div>
+</footer>
+
+<script src="app/js/art.js?v=45"></script>
+<script src="js/site.js?v=3"></script>
+</body>
+</html>

@@ -1,14 +1,13 @@
 // Canna Arcana art. Every drawing is generated from a strain's traits:
-//   lean        -> fan leaf (Indica broad, Sativa thin, Hybrid half of each; a seed when unknown)
+//   lean        -> fan leaf (Indica broad, Sativa thin, Hybrid in between; a seed when unknown)
 //   flower time -> moons on its card, lineage -> stars, seeds left -> tiger-striped seeds
 // The same strain always gets the same drawing: the random choices are seeded by its id.
 (() => {
 "use strict";
-// Palette. ink/paper are the base pair; leaf is every known lean; mint is the "mystery" (lean
-// unknown) colour; blue/yellow/pink are the Fem/Reg/Auto swatches on the type tabs.
-const C = { ink: "#1d2118", paper: "#f3ecda", pink: "#a5603c", yellow: "#b8924a", mint: "#b8924a", blue: "#55683f", red: "#8f3b22", stroke: "#f3ecda", stripe: "#1d2118", leaf: "#55683f",
-            night: "#1d2118", gold: "#c9a45a", sage: "#9fb083", dim: "#5d6450" };
-const typeColour = t => ({ Fem: C.blue, Reg: C.yellow, Auto: C.pink })[t] || C.mint;
+// Palette. ink/paper/night are the base colours; leaf is every known lean; mint is the "mystery"
+// (lean unknown) gold; pink is the copper leaf on the confirm dialogs; stripe marks a last seed.
+const C = { ink: "#151a2c", paper: "#f3ecda", pink: "#a5603c", mint: "#b8924a", stripe: "#151a2c", leaf: "#55683f",
+            night: "#151a2c", gold: "#c9a45a", sage: "#9fb083" };
 const LEANS = ["Indica", "Sativa", "Hybrid"];
 const leanColour = lean => LEANS.includes(lean) ? C.leaf : C.mint;
 
@@ -29,7 +28,8 @@ const FAN = {
   indica: [[-128, .5, .11], [-88, .96, .19], [-45, 1.3, .24], [0, 1.56, .25], [45, 1.3, .24], [88, .96, .19], [128, .5, .11]],
   sativa: [[-108, .6, .06], [-81, .98, .085], [-54, 1.28, .1], [-27, 1.5, .11], [0, 1.62, .115], [27, 1.5, .11], [54, 1.28, .1], [81, .98, .085], [108, .6, .06]],
 };
-FAN.hybrid = [...FAN.indica.slice(0, 3), [0, 1.59, .18], ...FAN.sativa.slice(5)];
+// Hybrid sits in between: the same on both sides, leaflets halfway between indica-broad and sativa-thin.
+FAN.hybrid = [[-120, .55, .085], [-84, .97, .14], [-44, 1.3, .17], [0, 1.6, .18], [44, 1.3, .17], [84, .97, .14], [120, .55, .085]];
 function fan(x, y, r, blades, fill, stroke, sw) {
   const bx = x, by = y + r * .55, teeth = r >= 18, N = teeth ? 22 : 12;
   // leaflet half-width along its length k (0 = base, 1 = tip): thin stalk, widest just past halfway, pointed tip
@@ -68,7 +68,10 @@ function glyph({ lean, type, last }, size = 30, stroke = "currentColor") {
   const id = "sv-st" + (gid++), r = size * 0.36, c = size / 2;
   const base = shape(lean, c, c, r, type === "none" ? "none" : leanColour(lean), stroke, Math.max(1.6, size / 14));
   const stripes = last ? shape(lean, c, c, r, `url(#${id})`, "none", 0) : "";
-  return `<svg class="g" viewBox="0 0 ${size} ${size}" aria-hidden="true">${last ? `<defs>${stripeDef(id)}</defs>` : ""}${base}${stripes}</svg>`;
+  // From 40px up, a thin vein runs down each leaflet in the page colour, so the leaflets read apart.
+  const blades = size >= 40 && BLADES[lean];
+  const veins = blades ? `<path d="${blades.map(([deg, L]) => { const t = deg * Math.PI / 180, by = c + r * .55; return `M${f(c)} ${f(by)}L${f(c + Math.sin(t) * L * r * .86)} ${f(by - Math.cos(t) * L * r * .86)}`; }).join("")}" fill="none" stroke-linecap="round" stroke-width="${f(Math.max(.8, r * .028))}" style="stroke: var(--card, #fdfcf8)" opacity=".85"/>` : "";
+  return `<svg class="g" viewBox="0 0 ${size} ${size}" aria-hidden="true">${last ? `<defs>${stripeDef(id)}</defs>` : ""}${base}${veins}${stripes}</svg>`;
 }
 
 // ---------- Canna Arcana ----------
@@ -228,5 +231,5 @@ function arcanaPoster(w = 600, h = 460) {
 const seal = (size = 64) => `<svg class="deco seal" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><defs><radialGradient id="sealGlow"><stop offset="0" stop-color="${C.gold}" stop-opacity=".45"/><stop offset="1" stop-color="${C.gold}" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="33" r="30" fill="url(#sealGlow)"/>${seedArt(32, 33, 15, C.sage, C.gold, 0, 1.6)}</svg>`;
 
 const brandDeco = () => seal(56);
-window.SVArt = { glyph, pack: card, poster: arcanaPoster, emblem, seal, brandDeco, shape, typeColour, C, LIB, SET };
+window.SVArt = { glyph, pack: card, poster: arcanaPoster, emblem, seal, brandDeco, shape, C, LIB, SET };
 })();

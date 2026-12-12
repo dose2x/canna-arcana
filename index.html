@@ -1,104 +1,241 @@
 <!doctype html>
-<html lang="en" data-style="arcana">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Canna Arcana</title>
-<meta name="description" content="Canna Arcana, a seed inventory for home growers: track packs, seeds left, grow notes and strain family trees. Everything stays in your browser.">
+<title>Canna Arcana · A seed inventory for home growers</title>
+<meta name="description" content="Canna Arcana is a free, open-source seed inventory for home growers. Log seed packs, count them down as you pop them, keep grow notes and trace every strain's family tree. Everything stays in your browser.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#1d2118">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2118'/%3E%3Cpath d='M16 5C19 8 23 13 22.4 18.5C22 23 19.6 26.5 16 26.5S10 23 9.6 18.5C9 13 13 8 16 5Z' fill='%239fb083' stroke='%23c9a45a' stroke-width='1.4'/%3E%3Cpath d='M16 9Q17.2 17 16 24' fill='none' stroke='%23c9a45a' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/fraunces-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=34">
-<link rel="stylesheet" href="css/styles.css?v=34">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#151a2c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="app/fonts/fraunces-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="app/fonts/rubik-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?v=3">
 </head>
 <body>
-<div class="topbar">
-  <span class="word"><svg class="mini-seal" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5C12 4.5 14.4 7.6 14 11C13.7 14.2 12.2 16.6 10 16.6S6.3 14.2 6 11C5.6 7.6 8 4.5 10 2.5Z"/><path class="v" d="M10 5Q10.8 10 10 14.6"/></svg>Canna Arcana</span>
-  <button class="btn sm" id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button>
-</div>
-<div class="app">
-  <aside class="side" id="side" aria-label="Vault navigation">
-    <div class="brand" id="brand">
-      <p class="word">Canna<br>Arcana</p>
-      <span class="tag">A grower's deck of seeds</span>
-      <button class="x close-side" id="closeSide" aria-label="Close menu"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="./"><span data-seal></span>Canna Arcana</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#keeps">What it does</a>
+      <a href="#start">Get started</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">Questions</a>
+      <a href="guide.html">Guide</a>
+    </nav>
+    <div class="hdr-act">
+      <a class="link-gh" data-link="github">GitHub</a>
+      <a class="btn primary sm" data-link="app">Open the app</a>
     </div>
-    <div class="navgrp"><h2>Views</h2><div class="nav" id="views"></div></div>
-    <div class="navgrp"><h2>Breeders</h2><div class="nav breeders" id="breeders"></div></div>
-    <div class="navgrp"><h2>Your data</h2>
-      <div class="tools">
-        <button class="btn sm" id="exportBtn">Back up</button>
-        <button class="btn sm" id="importBtn">Import</button>
-        <button class="btn sm" id="csvBtn">Spreadsheet</button>
-        <button class="btn sm" id="sampleBtn">Sample vault</button>
-        <button class="btn sm full" id="eraseBtn">Erase vault</button>
-        <input type="file" id="fileIn" accept=".json,.csv,application/json,text/csv" hidden>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- The thesis: a real card, labeled like a plate in a field guide -->
+<section class="hero" aria-labelledby="heroTitle">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <h1 id="heroTitle">Your seed stash, one card per strain.</h1>
+      <p class="lede">Canna Arcana is a free, open-source seed inventory for home growers. Log each pack, count seeds down as you pop them, keep grow notes and see every strain's family tree. It all stays in your browser.</p>
+      <div class="hero-act">
+        <a class="btn primary" data-link="app">Open the app</a>
+        <a class="btn ghost" href="#start">How to start</a>
       </div>
-    </div>
-    <div class="navgrp themeset"><h2 id="themeLbl">Appearance</h2><div class="seg" id="theme" role="group" aria-labelledby="themeLbl"><button data-theme-pick="system">System</button><button data-theme-pick="light">Light</button><button data-theme-pick="dark">Dark</button></div></div>
-    <div class="srckey" aria-label="Where a trait came from">
-      <div><span class="src mine">Mine</span> your own notes</div>
-      <div><span class="src breeder">Breeder</span> the breeder's listing</div>
-      <div><span class="src web">Web</span> other sites</div>
-    </div>
-    <p class="credit-side">Stored only in this browser. <a href="https://github.com/dose2x/canna-arcana" target="_blank" rel="noopener">Open source</a> under the MIT licence.</p>
-  </aside>
-
-  <main class="main">
-    <div class="titlerow">
-      <h1 id="title">Canna Arcana</h1>
-      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search strains, lineage, flavors, terpenes" autocomplete="off" aria-label="Search seeds"><kbd>/</kbd></label>
-    </div>
-    <p class="finding" id="finding">Opening your vault…</p>
-    <div class="actions">
-      <button class="btn primary" id="addBtn">Add seed pack</button>
-      <span class="stamp" id="stamp" role="status"><i></i><span>Loading</span></span>
+      <p class="facts">Free <span aria-hidden="true">·</span> No account <span aria-hidden="true">·</span> Nothing uploaded <span aria-hidden="true">·</span> MIT license</p>
     </div>
 
-    <div id="firstRun" hidden></div>
+    <figure class="plate">
+      <div class="plate-art" id="plate" aria-live="polite"></div>
+      <ul class="key" id="key"></ul>
+      <figcaption>
+        <form class="tune" id="tune" autocomplete="off">
+          <p class="tune-note">A real card from the app. Change it:</p>
+          <label class="f-name"><span>Strain</span><input type="text" id="tName" value="Wedding Cake" maxlength="26" spellcheck="false"></label>
+          <div class="f-lean" role="group" aria-label="Lean" id="tLean">
+            <button type="button" data-v="Indica">Indica</button><button type="button" data-v="Hybrid" aria-pressed="true">Hybrid</button><button type="button" data-v="Sativa">Sativa</button><button type="button" data-v="">Unknown</button>
+          </div>
+          <label class="f-num"><span>Weeks</span><input type="number" id="tWeeks" min="0" max="16" value="9" inputmode="numeric"></label>
+          <label class="f-num"><span>Seeds</span><input type="number" id="tQty" min="0" max="24" value="4" inputmode="numeric"></label>
+          <label class="f-num"><span>Parents</span><input type="number" id="tPar" min="0" max="4" value="2" inputmode="numeric"></label>
+          <label class="f-auto"><input type="checkbox" id="tAuto"> Autoflower</label>
+        </form>
+      </figcaption>
+    </figure>
+  </div>
+</section>
 
-    <div id="listView">
-      <div class="kpis" id="kpis"></div>
-      <div class="filters">
-        <div class="typerow"><div class="tabs" id="tabs" role="tablist" aria-label="Seed type"></div><div class="seg subtype" id="subtype" role="group" aria-label="Photoperiod seeds" hidden></div></div>
-        <div class="toolbar">
-          <div class="seg" id="lean" role="group" aria-label="Lean"></div>
-          <button class="btn" id="facetBtn" aria-expanded="false" aria-controls="facets">Effects &amp; flavors</button>
-          <span class="spacer"></span>
-          <select class="ctl" id="sort" aria-label="Sort by">
-            <option value="name">Sort by name</option><option value="breeder">Breeder</option><option value="qty">Seeds in stock</option>
-            <option value="flowerDays">Flower time</option><option value="thcMax">THC</option><option value="yield">Yield</option>
-            <option value="growRating">Grow rating</option><option value="smokeRating">Smoke rating</option><option value="difficulty">Difficulty</option>
-          </select>
+<!-- What it does -->
+<section class="sec" id="keeps" aria-labelledby="keepsTitle">
+  <div class="wrap split">
+    <header class="side-head">
+      <h2 id="keepsTitle">What it keeps track of</h2>
+      <p>Four parts, one vault. Here's what each one looks like in the app.</p>
+    </header>
+
+    <div class="rows">
+      <article class="row">
+        <div class="row-text">
+          <h3>Every pack, searchable</h3>
+          <p>One table holds every strain. Search by name, lineage, flavor or terpene. Fem, Reg and Auto each get a tab, and you can sort by seeds left, flower time, THC or your own ratings.</p>
         </div>
-        <div class="facets" id="facets"></div>
-      </div>
-      <div class="tablewrap" id="table" role="table" aria-label="Seed strains"></div>
-    </div>
+        <div class="panel" aria-hidden="true">
+          <div class="panel-bar"><span>All strains</span><span class="mono">17 in the vault</span></div>
+          <table class="ledger" id="ledger">
+            <thead><tr><th>Strain</th><th>Lean</th><th class="hide-sm">Flower</th><th class="num">Left</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
 
-    <div id="familyView" hidden>
-      <section class="fam-card" aria-labelledby="pedTitle">
-        <div class="fam-head"><h2 id="pedTitle">Pedigree</h2><label for="famPick">Strain <select class="ctl" id="famPick"></select></label></div>
-        <div class="ped-wrap"><div class="ped" id="ped"></div></div>
-        <div class="relatives" id="relatives"></div>
-      </section>
-      <section class="fam-card" aria-labelledby="blTitle">
-        <div class="fam-head"><h2 id="blTitle">Bloodlines</h2><span class="dim" id="blNote" style="font-size:13px"></span></div>
-        <div id="bloodlines"></div>
-      </section>
+      <article class="row">
+        <div class="row-text">
+          <h3>A grow log for each strain</h3>
+          <p>Tap the count down when you start a seed, rate how it grew and how it smoked, and decide whether it earns a second run. Each of the 16 traits shows whether it came from you, the breeder or the web.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-bar"><span>My log · Wedding Cake</span><span class="mono">try it</span></div>
+          <div class="log">
+            <div class="log-grid">
+              <div><span class="lbl" id="lblSeeds">Seeds in stock</span>
+                <div class="stepper" role="group" aria-labelledby="lblSeeds"><button type="button" data-step="-1" aria-label="One fewer seed">−</button><output id="stepOut">4</output><button type="button" data-step="1" aria-label="One more seed">+</button></div></div>
+              <div><span class="lbl" id="lblRegrow">Regrow?</span>
+                <div class="seg" role="group" aria-labelledby="lblRegrow" data-single><button type="button" aria-pressed="true">Yes</button><button type="button" aria-pressed="false">Maybe</button><button type="button" aria-pressed="false">No</button></div></div>
+              <div><span class="lbl" id="lblGrow">Grow rating</span><div class="dots" role="group" aria-labelledby="lblGrow" data-rate="4"></div></div>
+              <div><span class="lbl" id="lblSmoke">Smoke rating</span><div class="dots" role="group" aria-labelledby="lblSmoke" data-rate="5"></div></div>
+            </div>
+            <p class="note">Popped 3 on 11/2, all sprouted. Stretched less than expected; topped at node 5. Frosty by week 6.</p>
+            <div class="srcs"><span>Flower 56–63 days <i class="mine">mine</i></span><span>THC 22–25% <i class="breeder">breeder</i></span><span>Yield high <i class="web">web</i></span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="row">
+        <div class="row-text">
+          <h3>Family trees, three generations back</h3>
+          <p>Write a lineage as <i>Parent x Parent</i> and the app draws the pedigree. It points out relatives already in your vault and which bloodlines run through your whole collection. 70 reference lineages come with it, each with a source.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-bar"><span>Pedigree · Ice Cream Cake</span></div>
+          <div class="ped" id="ped">
+            <div class="col"><div class="pnode subject" data-k="icc"><span data-glyph="Hybrid"></span><span>Ice Cream Cake<small>in your vault</small></span></div></div>
+            <div class="col">
+              <div class="pnode vault" data-k="wc"><span data-glyph="Hybrid"></span><span>Wedding Cake<small>in your vault</small></span></div>
+              <div class="pnode" data-k="g33"><span data-glyph="Hybrid"></span><span>Gelato 33</span></div>
+            </div>
+            <div class="col g3">
+              <div class="pnode" data-k="tk"><span data-glyph="Indica"></span>Triangle Kush</div>
+              <div class="pnode" data-k="am"><span data-glyph="Hybrid"></span>Animal Mints</div>
+              <div class="pnode" data-k="ss"><span data-glyph="Indica"></span>Sunset Sherbet</div>
+              <div class="pnode" data-k="tm"><span data-glyph="Hybrid"></span>Thin Mint Cookies</div>
+            </div>
+            <svg class="wires" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </article>
+
+      <article class="row">
+        <div class="row-text">
+          <h3>Your data, in files you own</h3>
+          <p>Save the whole vault to one backup file, or export a spreadsheet for Excel, Numbers or Google Sheets. Already keep a seed sheet? Import the CSV and it reads common column names like <i>seeds</i>, <i>lean</i> and <i>flower time</i>.</p>
+        </div>
+        <div class="panel" aria-hidden="true">
+          <div class="panel-bar"><span>Your data</span></div>
+          <ul class="files">
+            <li><span class="ext">json</span><span class="fn">canna-arcana-backup.json<small>Full backup · restores everything</small></span><span class="act">Back up</span></li>
+            <li><span class="ext">csv</span><span class="fn">canna-arcana.csv<small>Spreadsheet · one row per strain</small></span><span class="act">Export</span></li>
+            <li><span class="ext">csv</span><span class="fn">my-old-seed-sheet.csv<small>42 rows read, 0 skipped</small></span><span class="act">Import</span></li>
+          </ul>
+        </div>
+      </article>
     </div>
-    <div id="loadNote"></div>
-    <footer class="foot"><span>Canna Arcana keeps everything in this browser. Back it up now and then.</span><span><a href="https://github.com/dose2x/canna-arcana" target="_blank" rel="noopener">Source on GitHub</a> · Made by <a href="https://dose2x.github.io/zephyr-dynamics/" target="_blank" rel="noopener">Zephyr Dynamics</a></span></footer>
-  </main>
-</div>
-<div id="drawerHost"></div>
-<div id="modalHost"></div>
-<script src="js/ancestors.js?v=34"></script>
-<script src="js/store.js?v=34"></script>
-<script src="js/art.js?v=34"></script>
-<script src="js/app.js?v=34"></script>
+  </div>
+</section>
+
+<!-- Getting started: a real sequence, so it's numbered -->
+<section class="sec alt" id="start" aria-labelledby="startTitle">
+  <div class="wrap split">
+    <header class="side-head">
+      <h2 id="startTitle">Getting started</h2>
+      <p>Nothing to install and nothing to sign up for.</p>
+    </header>
+    <div>
+      <ol class="steps">
+        <li><h3>Open the app</h3><p>Any modern browser works, on a computer or a phone.</p></li>
+        <li><h3>Add your packs</h3><p>Choose <b>Add seed pack</b>, import a spreadsheet, or load the sample vault to look around first.</p></li>
+        <li><h3>Count down as you pop</h3><p>Open a strain and tap the seed count down each time you start one.</p></li>
+        <li><h3>Log the grow</h3><p>Rate it, write notes, and mark whether it deserves a regrow.</p></li>
+        <li><h3>Back it up</h3><p>Save a backup file now and then. The app reminds you when it's been a while.</p></li>
+      </ol>
+      <div class="selfhost">
+        <h3>Run it on your own computer</h3>
+        <p>It's plain HTML, CSS and JavaScript, with no build step. Any static web server will do.</p>
+        <div class="code"><button class="copy" type="button" data-copy="code1">Copy</button><pre id="code1"><span data-clone>git clone https://github.com/dose2x/canna-arcana.git</span>
+cd canna-arcana
+python -m http.server 8000
+<span class="c"># then open http://localhost:8000/app/</span></pre></div>
+        <p class="more"><a href="guide.html">Read the full guide</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Privacy -->
+<section class="sec night" id="privacy" aria-labelledby="privTitle">
+  <div class="wrap split">
+    <header class="side-head">
+      <h2 id="privTitle">Nothing leaves your browser.</h2>
+      <p>There are no accounts, no server and no analytics. What you grow stays on your device.</p>
+    </header>
+    <dl class="facts-list">
+      <div><dt>Where it's saved</dt><dd>In your browser's storage, on your device. The app asks the browser to keep it and reminds you to save a backup file.</dd></div>
+      <div><dt>What it connects to</dt><dd>Nothing. A strict security policy blocks every network request, and even the fonts are bundled.</dd></div>
+      <div><dt>The one exception</dt><dd>The <b>Photos</b> button opens an image search for a strain in a new tab, and only when you click it.</dd></div>
+      <div><dt>Who can check</dt><dd>Anyone. The code is public under the MIT license.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- Questions -->
+<section class="sec" id="faq" aria-labelledby="faqTitle">
+  <div class="wrap split">
+    <header class="side-head">
+      <h2 id="faqTitle">Questions</h2>
+      <p>Not answered here? The <a href="guide.html">guide</a> covers every screen.</p>
+    </header>
+    <div class="faq">
+      <details><summary>Is Canna Arcana free?</summary><div class="a"><p>Yes. It's open source under the MIT license, with no paid tiers, no ads and no accounts. If you'd like to say thanks, you can <a data-link="coffee">buy the maker a coffee</a>. It unlocks nothing.</p></div></details>
+      <details><summary>How do I save my vault and get it back later?</summary><div class="a"><p>Every change saves the moment you make it, in the browser you're using. Come back to the same address in the same browser and it's there. A backup file is the copy that survives anything; the <a href="guide.html#safe">guide</a> explains it step by step.</p></div></details>
+      <details><summary>What happens if I clear my browser data?</summary><div class="a"><p>The vault is cleared with it. Restore it in seconds by choosing <b>Import</b> and picking your latest backup file.</p></div></details>
+      <details><summary>I use an iPhone or iPad. Anything I should know?</summary><div class="a"><p>Safari can erase a website's data after 7 days without a visit. Add Canna Arcana to your Home Screen (<b>Share</b>, then <b>Add to Home Screen</b>) and it's kept like any other app.</p><p>The Home Screen app starts with its own empty vault. If you've already added strains in Safari, back up there first, then import the file in the Home Screen app.</p></div></details>
+      <details><summary>Can I bring in the spreadsheet I already keep?</summary><div class="a"><p>Yes. Save it as CSV with a header row and a <code>name</code> or <code>strain</code> column, then choose <b>Import</b>. The <a href="guide.html#import">guide</a> lists every column it reads.</p></div></details>
+      <details><summary>Does it work on my phone?</summary><div class="a"><p>Yes, in any modern mobile browser. A phone's vault is separate from your computer's; move it with a backup file.</p></div></details>
+      <details><summary>Where do the family trees come from?</summary><div class="a"><p>From the lineage you write for each strain, such as <code>Chemdog x Super Skunk</code>, plus 70 reference lineages for common parents. Each one names its source.</p></div></details>
+      <details><summary>Is it legal to use?</summary><div class="a"><p>Canna Arcana is a notebook. It doesn't sell, ship or source anything. It's meant for adults where growing cannabis is legal, so check your local laws.</p></div></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-cta">
+      <p>Open the app and choose <b>Try the sample vault</b> to see it filled in.</p>
+      <a class="btn primary" data-link="app">Open the app</a>
+    </div>
+    <div class="foot-grid">
+      <div><a class="logo" href="./"><span data-seal></span>Canna Arcana</a><p class="tip">Free, and always will be. If it earns a spot in your grow room, you can <a data-link="coffee">buy the maker a coffee</a>.</p></div>
+      <ul><li><a href="guide.html">User guide</a></li><li><a href="guide.html#import">Importing a sheet</a></li><li><a href="guide.html#backups">Backups</a></li></ul>
+      <ul><li><a data-link="github">Source on GitHub</a></li><li><a data-link="license">MIT license</a></li><li><a data-link="issues">Report an issue</a></li></ul>
+    </div>
+    <p class="legal">© <span data-year>2026</span> Canna Arcana · For adults where growing cannabis is legal. Canna Arcana does not sell or supply seeds.</p>
+  </div>
+</footer>
+
+<script src="app/js/art.js?v=45"></script>
+<script src="js/site.js?v=3"></script>
 </body>
 </html>
