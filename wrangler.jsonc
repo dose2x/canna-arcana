@@ -1,0 +1,10 @@
+// Cloudflare hosting: a static site, no server code.
+// The website is at / and the app at /app/. Headers come from _headers.
+{
+  "name": "canna-arcana",
+  "compatibility_date": "2026-09-15",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash"
+  }
+}

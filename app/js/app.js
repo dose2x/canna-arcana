@@ -1,8 +1,8 @@
 (() => {
 "use strict";
 // Canna Arcana never runs inside another site's frame: a hidden frame could trick someone into
-// clicking "Erase vault" (clickjacking). GitHub Pages can't send X-Frame-Options or a
-// frame-ancestors header, so the check lives here and the app simply doesn't start.
+// clicking "Erase vault" (clickjacking). The hosted site also sends frame-ancestors and
+// X-Frame-Options headers (_headers), but a copy served elsewhere may not, so the app checks too.
 let framed = true; try { framed = window.top !== window.self; } catch { framed = true; }
 if (framed) {
   const here = String(location.href).replace(/[&<>"']/g, c => "%" + c.charCodeAt(0).toString(16));

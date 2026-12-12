@@ -3,3 +3,4 @@
 Thumbs.db
 # local design-tool caches (hold machine paths)
 .impeccable/
+.wrangler/

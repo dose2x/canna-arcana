@@ -48,7 +48,7 @@ Canna Arcana is for adults where growing cannabis is legal. Check your local law
 
 ## Project layout
 
-The repository holds two things: the app in `app/`, and its website (home page and user guide) at the root. Served together, for example with GitHub Pages, the website is at `/` and the app at `/app/`.
+The repository holds two things: the app in `app/`, and its website (home page and user guide) at the root. Served together, the website is at `/` and the app at `/app/`. The live copy runs on Cloudflare as a static site (`wrangler.jsonc`), which also sends the security headers in `_headers`. Any static host works; GitHub Pages ignores `_headers`, and the app's own page rules and frame check still protect it there.
 
 ```
 index.html             the website's home page

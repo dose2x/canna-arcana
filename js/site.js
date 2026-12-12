@@ -3,12 +3,12 @@
 (() => {
 "use strict";
 
-// ---- Links. Fill these in once the GitHub repository exists; null shows "coming soon". ----
+// ---- Links. Set one to null to show "coming soon" instead. ----
 const LINKS = {
-  github:  null,
+  github:  "https://github.com/dose2x/canna-arcana",
   app:     "app/", // the app lives in app/ of this same repository
-  issues:  null,
-  license: null,
+  issues:  "https://github.com/dose2x/canna-arcana/issues",
+  license: "https://github.com/dose2x/canna-arcana/blob/main/LICENSE",
   coffee:  "https://buymeacoffee.com/zephyrdynamics",
 };
 
