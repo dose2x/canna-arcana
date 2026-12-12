@@ -6,5 +6,9 @@
   "assets": {
     "directory": ".",
     "html_handling": "auto-trailing-slash"
-  }
+  },
+  // The site's one address. www and canna-arcana.app redirect here (Cloudflare redirect rules),
+  // so every visitor's saved vault lives under the same address.
+  "routes": [{ "pattern": "canna-arcana.com", "custom_domain": true }],
+  "workers_dev": false
 }
