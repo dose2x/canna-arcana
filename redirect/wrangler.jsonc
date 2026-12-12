@@ -1,0 +1,12 @@
+// Redirect-only Worker for the extra addresses. Deploy from this folder: npx wrangler deploy
+{
+  "name": "canna-arcana-redirect",
+  "main": "worker.js",
+  "compatibility_date": "2026-09-15",
+  "routes": [
+    { "pattern": "canna-arcana.app", "custom_domain": true },
+    { "pattern": "www.canna-arcana.app", "custom_domain": true },
+    { "pattern": "www.canna-arcana.com", "custom_domain": true }
+  ],
+  "workers_dev": false
+}
