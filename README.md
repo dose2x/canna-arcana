@@ -21,11 +21,11 @@ A seed inventory for home growers. Log your seed packs, count down as you pop th
 - **Backups.** Export a JSON backup or a CSV spreadsheet. Import either one, including a spreadsheet you already keep.
 - **Light and dark themes** in a warm, garden-inspired look. Works on phones.
 
-<!-- Screenshots: add images to docs/screenshots/ and uncomment.
-![A strain card](docs/screenshots/strain-card.png)
-![The inventory table](docs/screenshots/inventory.png)
-![The family tree](docs/screenshots/family-tree.png)
--->
+![The Canna Arcana home page: a tarot-style strain card with moons, stars, seeds and a hybrid leaf](docs/screenshots/home.png)
+
+| Your inventory | Family tree |
+| --- | --- |
+| ![The All strains view with counts of strains, seeds in stock, breeders and strains down to one seed](docs/screenshots/inventory.png) | ![A pedigree for Slurricane traced back to great-grandparents, with sources](docs/screenshots/family-tree.png) |
 
 ## Use it
 
