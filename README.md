@@ -84,7 +84,7 @@ The website draws its cards with the app's own `app/js/art.js` and uses the app'
 
 ## How it was made
 
-Canna Arcana was vibe-coded: designed by a person and built with AI coding tools.
+Canna Arcana was vibe-coded: designed by a person and built with [Claude Code](https://claude.com/claude-code).
 
 ## Credits
 
