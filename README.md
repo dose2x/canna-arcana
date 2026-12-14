@@ -1,5 +1,11 @@
 # Canna Arcana
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-c9a45a.svg)](LICENSE)
+[![Live site](https://img.shields.io/badge/live-canna--arcana.com-9fb083.svg)](https://canna-arcana.com)
+[![No build step](https://img.shields.io/badge/build-none-151a2c.svg)](#use-it)
+
+**Try it: [canna-arcana.com](https://canna-arcana.com)** · [Open the app](https://canna-arcana.com/app/) · [User guide](https://canna-arcana.com/guide.html)
+
 A seed inventory for home growers. Log your seed packs, count down as you pop them, keep grow notes and ratings, and see how your strains are related.
 
 **Your data never leaves your browser.** There are no accounts, no server and no tracking. The vault is saved in your browser's local storage. Back it up to a file whenever you like.
@@ -14,6 +20,12 @@ A seed inventory for home growers. Log your seed packs, count down as you pop th
 - **Family tree.** Pedigrees three generations back, relatives in your vault, and the bloodlines that run through your collection. It ships with 70 reference lineages (with sources) for common parents such as OG Kush, Chemdog and Girl Scout Cookies.
 - **Backups.** Export a JSON backup or a CSV spreadsheet. Import either one, including a spreadsheet you already keep.
 - **Light and dark themes** in a warm, garden-inspired look. Works on phones.
+
+<!-- Screenshots: add images to docs/screenshots/ and uncomment.
+![A strain card](docs/screenshots/strain-card.png)
+![The inventory table](docs/screenshots/inventory.png)
+![The family tree](docs/screenshots/family-tree.png)
+-->
 
 ## Use it
 
@@ -69,6 +81,10 @@ app/manifest.webmanifest, app/icons/   lets the app be installed to a Home Scree
 ```
 
 The website draws its cards with the app's own `app/js/art.js` and uses the app's fonts, so the two always match. Its GitHub links are set in the `LINKS` block at the top of `js/site.js`.
+
+## How it was made
+
+Canna Arcana was vibe-coded: designed by a person and built with AI coding tools.
 
 ## Credits
 
