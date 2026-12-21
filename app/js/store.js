@@ -9,7 +9,9 @@ const LIST_KEYS = new Set(["terpenes", "flavors", "effects"]);
 const MAX_TEXT = 4000, MAX_STRAINS = 5000;
 
 const safeUrl = u => { try { const x = new URL(String(u)); return x.protocol === "https:" || x.protocol === "http:" ? x.href : null; } catch { return null; } };
-const str = (v, max = MAX_TEXT) => typeof v === "string" ? (v.trim().slice(0, max) || null) : (typeof v === "number" && Number.isFinite(v) ? String(v) : null);
+// Half of an emoji (a cut-off pair) breaks web links, so stray halves are dropped.
+const wellFormed = t => String(t).replace(/\p{Surrogate}/gu, "");
+const str = (v, max = MAX_TEXT) => typeof v === "string" ? (wellFormed(v.trim().slice(0, max)).trim() || null) : (typeof v === "number" && Number.isFinite(v) ? String(v) : null);
 const numOrNull = v => { if (v === null || v === undefined || v === "") return null; const n = typeof v === "number" ? v : Number(String(v).trim()); return Number.isFinite(n) ? n : null; };
 // Seed types: Fem (feminized photoperiod), Reg (regular photoperiod), Auto (autoflower).
 // "Photo" on its own reads as Fem, since most photoperiod packs sold are feminized.
@@ -23,7 +25,7 @@ function cleanTraits(o) {
   for (const k of TRAIT_KEYS) {
     const v = o[k];
     if (LIST_KEYS.has(k)) {
-      const arr = (Array.isArray(v) ? v : typeof v === "string" ? v.split(/\s*[,;]\s*/) : []).map(x => str(x, 80)).filter(Boolean).slice(0, 30);
+      const arr = (Array.isArray(v) ? v : typeof v === "string" ? v.slice(0, MAX_TEXT).split(/[,;]/) : []).map(x => str(x, 80)).filter(Boolean).slice(0, 30);
       if (arr.length) out[k] = arr;
     } else if (k === "photo") { const u = safeUrl(v); if (u) out[k] = u; }
     else if (k === "type") { const s = str(v, 80); if (s) out[k] = normType(s) || s; }
@@ -193,5 +195,5 @@ const SAMPLE = [
   S("Mystery Freebie", "", null, {}),
 ];
 
-window.SVStore = { db, toCsv, readFile, download, SAMPLE, safeUrl, normType };
+window.SVStore = { db, toCsv, readFile, download, SAMPLE, safeUrl, normType, wellFormed };
 })();

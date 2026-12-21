@@ -8,7 +8,7 @@
 
 A seed inventory for home growers. Log your seed packs, count down as you pop them, keep grow notes and ratings, and see how your strains are related.
 
-**Your data never leaves your browser.** There are no accounts, no server and no tracking. The vault is saved in your browser's local storage. Back it up to a file whenever you like.
+**Your vault never leaves your browser.** There are no accounts, no server and no tracking. The vault is saved in your browser's local storage. Back it up to a file whenever you like.
 
 ## Features
 
@@ -54,7 +54,7 @@ Common variations work too, such as `seeds`, `seed type`, `lean`, `flower time` 
 - To keep it safe, the app asks the browser for persistent storage, tracks when you last backed up (`seed-vault:meta`) and reminds you often (after the first couple of changes, then 3 days or 10 changes after each backup, whichever comes first), and can be installed as an app. On iPhone, iPad and Safari, installing matters: Safari can erase a site's data after 7 days without a visit, but not an installed app's. An installed app has its own vault, so back up in the browser and import in the app.
 - A strict Content Security Policy blocks every network connection and inline script. Fonts are bundled.
 - Imported files are validated and cleaned before anything is saved. Text is escaped when shown, links are limited to http(s), and spreadsheet exports guard against formula injection.
-- The **Photos** button opens a Google image search for the strain in a new tab. That is the only time the app sends a strain name anywhere, and only when you click it.
+- The **Photos on Google** button opens a Google image search in a new tab. That is the only time the app sends a strain or breeder name anywhere, and only when you click it.
 
 Canna Arcana is for adults where growing cannabis is legal. Check your local laws.
 

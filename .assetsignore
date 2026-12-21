@@ -1,7 +1,14 @@
-.git
-.impeccable
-.assetsignore
-wrangler.jsonc
-.wrangler
-redirect
-docs
+# Only the files named here are published. Everything else in this folder stays private,
+# so a stray file can't go online by accident. New page or folder? Add a "!" line for it.
+/*
+!/index.html
+!/guide.html
+!/favicon.svg
+!/robots.txt
+!/sitemap.xml
+!/llms.txt
+!/LICENSE
+!/.well-known
+!/app
+!/css
+!/js

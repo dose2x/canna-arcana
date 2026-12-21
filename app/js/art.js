@@ -213,7 +213,7 @@ function card(s, w = 560, h = 300) {
   const esc = t => t.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   p.push(`<path d="M${w * .24} ${h - 42}H${w * .76}" stroke="${g}" stroke-width=".6" opacity=".6"/>`);
   p.push(`<text x="${w / 2}" y="${h - 26}" text-anchor="middle" fill="${C.paper}" font-family="Fraunces, Georgia, serif" font-size="17" font-weight="600" letter-spacing="3.5">${esc(short)}</text>`);
-  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${s.label}">${p.join("")}</svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(String(s.label || ""))}">${p.join("")}</svg>`;
 }
 // The empty vault: a single card waiting to be dealt.
 function arcanaPoster(w = 600, h = 460) {

@@ -9,7 +9,7 @@ if (framed) {
   document.body.innerHTML = `<p style="padding:32px;font:16px/1.5 system-ui,sans-serif">Canna Arcana can't run inside another page. <a href="${here}" target="_blank" rel="noopener">Open it on its own</a>.</p>`;
   return;
 }
-const { db, toCsv, readFile, download, SAMPLE, normType } = window.SVStore;
+const { db, toCsv, readFile, download, SAMPLE, normType, wellFormed } = window.SVStore;
 const Art = window.SVArt;
 const TRAITS = [
   ["type", "Seed type", "Fem, Reg or Auto"],
@@ -52,7 +52,7 @@ const srcOf = (s, k) => {
   const src = (s.sources || [])[s.webSrc?.[k]];
   return src ? { tier: src.tier === "breeder" ? "breeder" : "web", url: safeUrl(src.url), label: src.label } : { tier: "web" };
 };
-const list = v => Array.isArray(v) ? v : (v ? String(v).split(/\s*,\s*/).filter(Boolean) : []);
+const list = v => Array.isArray(v) ? v : (v ? String(v).split(",").map(x => x.trim()).filter(Boolean) : []);
 function flowerRange(t) {
   if (!t) return null; t = String(t).toLowerCase();
   const n = (t.match(/\d+(\.\d+)?/g) || []).map(Number).slice(0, 2); if (!n.length) return null;
@@ -74,7 +74,7 @@ const known = s => TRAITS.filter(([k]) => k !== "description" && has(val(s, k)))
 const thin = s => known(s) < 5;
 const isLow = s => typeof s.qty === "number" && s.qty <= 1;
 const isRegrow = s => /^y/i.test(s.regrow || "");
-const photosUrl = s => "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(`${s.name} ${s.breeder || ""} cannabis strain bud`);
+const photosUrl = s => "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(wellFormed(`${s.name} ${s.breeder || ""} cannabis strain bud`));
 const plural = (n, a, b) => `${n.toLocaleString()} ${n === 1 ? a : (b || a + "s")}`;
 const typeOf = s => normType(val(s, "type"));
 const TYPE_NAME = { Fem: "Feminized photoperiod", Reg: "Regular photoperiod", Auto: "Autoflower" };
@@ -198,7 +198,7 @@ function renderFirstRun() {
       <h2 id="frTitle">Start your vault</h2>
       <p>Log each seed pack once, then keep count as you pop them. Every strain gets its own card, drawn from its lean, its flower time, its lineage and the seeds you have left.</p>
       <div class="row"><button class="btn primary" data-act="add">Add your first pack</button><button class="btn pink" data-act="sample">Try the sample vault</button><button class="btn" data-act="import">Import a backup or CSV</button></div>
-      <p class="small">Your vault is saved in this browser only. Nothing is sent anywhere. Use Back up to keep a copy.</p>
+      <p class="small">Your vault is saved in this browser only and is never uploaded. Use Back up to keep a copy.</p>
     </div></section>`;
 }
 function renderTable() {
@@ -252,8 +252,7 @@ function markSel() { document.querySelectorAll(".tr.body").forEach(r => r.classL
 function packFor(s) {
   const l = look4(s), lin = lineageOf(s) || { parents: (look(s.name).anc?.parents || []) };
   const fr = flowerRange(val(s, "flower"));
-  // the label goes into an attribute, so it is escaped here (the strain name can hold anything)
-  return Art.pack({ id: s.id, name: s.name, ...l, qty: num(s.qty) || 0, flowerDays: flowerDays(val(s, "flower")), s2h: !!fr?.s2h, parents: lin.parents.length, label: esc(`Card for ${s.name}: ${l.lean || "lean unknown"}, ${TYPE_NAME[l.type] || "type unknown"}, ${num(s.qty) == null ? "no seeds" : plural(num(s.qty), "seed")} drawn`) });
+  return Art.pack({ id: s.id, name: s.name, ...l, qty: num(s.qty) || 0, flowerDays: flowerDays(val(s, "flower")), s2h: !!fr?.s2h, parents: lin.parents.length, label: `Card for ${s.name}: ${l.lean || "lean unknown"}, ${TYPE_NAME[l.type] || "type unknown"}, ${num(s.qty) == null ? "no seeds" : plural(num(s.qty), "seed")} drawn` });
 }
 function renderDrawer() {
   const isNew = openId === "__new";
@@ -314,7 +313,7 @@ function renderDrawer() {
   host.innerHTML = `<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" tabindex="-1">
     <div class="cover">${packFor(s)}<button class="x" data-close aria-label="Close">${XSVG}</button></div>
     <div class="dhead"><h2 id="dTitle">${esc(s.name)}</h2><div class="meta"><span>${esc(s.breeder || "Breeder unknown")}</span>${type ? `<span>${TYPE_NAME[type]}</span>` : ""}${dom ? leanTag(dom) : ""}${fr ? `<span class="num">${fr.lo === fr.hi ? fr.lo : fr.lo + "–" + fr.hi} days${fr.s2h ? " seed to harvest" : ""}</span>` : ""}${isLow(s) ? `<span class="last">${s.qty === 0 ? "Out of seeds" : "Last seed"}</span>` : ""}</div></div>
-    <div class="dlinks"><a class="btn sm" href="${photosUrl(s)}" target="_blank" rel="noopener" title="Opens a Google image search for this strain">Photos${EXT}</a>${photoUrl ? `<a class="btn sm" href="${esc(photoUrl)}" target="_blank" rel="noopener">Breeder photo${EXT}</a>` : ""}${breederSrc ? `<a class="btn sm" href="${esc(safeUrl(breederSrc.url))}" target="_blank" rel="noopener">Breeder page${EXT}</a>` : ""}</div>
+    <div class="dlinks"><a class="btn sm" href="${photosUrl(s)}" target="_blank" rel="noopener" title="Opens Google Images and sends it this strain and breeder name">Photos on Google${EXT}</a>${photoUrl ? `<a class="btn sm" href="${esc(photoUrl)}" target="_blank" rel="noopener">Breeder photo${EXT}</a>` : ""}${breederSrc ? `<a class="btn sm" href="${esc(safeUrl(breederSrc.url))}" target="_blank" rel="noopener">Breeder page${EXT}</a>` : ""}</div>
     <div class="dsec"><h3>My log</h3><div class="log">
       <div><span class="lbl" id="qtyLbl">Seeds in stock</span><span class="stepper"><button data-qty="-1" aria-label="One less">−</button><input id="qtyIn" type="number" min="0" value="${num(s.qty) ?? ""}" aria-labelledby="qtyLbl"><button data-qty="1" aria-label="One more">+</button></span></div>
       <div><span class="lbl">Regrow?</span>${seg("regrow", ["Yes", "Maybe", "No"])}</div>
@@ -526,6 +525,9 @@ $("#eraseBtn").onclick = () => { closeSide(); confirmErase(); };
 // "Chemdog D" and "91 Chem" all reach the same Chemdog record.
 let ancestors = {};
 const GEN = 3;
+// Limits, so a strange or hostile import can't freeze the page: how much lineage text is read, how
+// many parents one strain can show, and how many ancestors are followed. Saved text is never cut.
+const MAX_LINEAGE = 600, MAX_PARENTS = 8, MAX_ANCESTORS = 200;
 const nkey = n => String(n || "").toLowerCase().replace(/\([^)]*\)/g, " ").split(/\s+-\s+/)[0]
   .replace(/preservation line|\b(cut|ibl|s1|f\d+|bx\d*|r\d+|het|auto|autoflower|fem|feminized)\b/g, " ").replace(/[^a-z0-9]+/g, "");
 function splitTop(t) {
@@ -539,16 +541,24 @@ function splitTop(t) {
   }
   out.push(cur.trim()); return out.filter(Boolean);
 }
+// Every render asks for every strain's lineage, so each text is parsed once and remembered.
+const parsed = new Map();
 function parseLineage(text) {
-  if (!text || !/\s[xX×]\s/.test(String(text))) return null;
-  const raw = splitTop(String(text)).map(p => {
+  if (!text) return null;
+  const t = String(text).replace(/\s+/g, " ").slice(0, MAX_LINEAGE);
+  if (!parsed.has(t)) { if (parsed.size > 10000) parsed.clear(); parsed.set(t, readLineage(t)); }
+  return parsed.get(t);
+}
+function readLineage(text) {
+  if (!/\s[xX×]\s/.test(text)) return null;
+  const raw = splitTop(text).map(p => {
     const m = p.match(/^(.*?)\s*\((.*)\)\s*$/);
     const name = (m ? m[1] : p).trim();
     const inner = m && /\s[xX×]\s/.test(m[2]) ? splitTop(m[2]) : null;
     return { name, inner };
   }).filter(p => p.name);
   const seen = new Set();
-  const parents = raw.filter(p => { const k = ekey(p.name); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+  const parents = raw.filter(p => { const k = ekey(p.name); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAX_PARENTS);
   return parents.length ? { parents, selfed: parents.length === 1 && raw.length > 1 } : null;
 }
 const lineageOf = s => { for (const v of [s.my?.lineage, s.web?.lineage]) { const p = parseLineage(v); if (p) return p; } return null; };
@@ -577,7 +587,7 @@ function look(name) {
 }
 const keyFor = (e, name) => e.anc ? "a:" + e.anc.id : "n:" + nkey(name);
 const hasLineage = s => !!(lineageOf(s) || look(s.name).anc?.parents?.length);
-const toParents = names => (names || []).map(n => ({ name: n, inner: null }));
+const toParents = names => (names || []).slice(0, MAX_PARENTS).map(n => ({ name: n, inner: null }));
 function nodeFor(name, inline, excludeId) {
   const e = look(name), k = keyFor(e, name);
   const seed = e.seeds.find(x => x.id !== excludeId) || null, anc = e.anc;
@@ -594,7 +604,7 @@ function subjectNode(s) {
 function ancestryOf(s) {
   const out = new Map(), start = subjectNode(s), seen = new Set([start.key]);
   const q = start.parents.map(p => [p, 1]);
-  while (q.length) {
+  while (q.length && out.size < MAX_ANCESTORS) {
     const [p, d] = q.shift(); const n = nodeFor(p.name, p.inner, s.id);
     if (!n.key || seen.has(n.key)) continue;
     seen.add(n.key); out.set(n.key, { name: n.anc?.name || n.seed?.name || p.name, note: n.anc?.note || "", depth: d, seedId: n.seed?.id || null });
