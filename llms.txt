@@ -1,0 +1,13 @@
+# Canna Arcana
+
+> Canna Arcana is a free, open-source (MIT) seed inventory for home cannabis growers. Log seed packs, count them down as you pop them, keep grow notes and trace each strain's family tree. It runs in the browser and stores everything locally: no account, and nothing is sent to a server. For adults where growing cannabis is legal; Canna Arcana does not sell or supply seeds.
+
+## Pages
+
+- [Home](https://canna-arcana.com/): What the app does, getting started, privacy and FAQ.
+- [User guide](https://canna-arcana.com/guide): Adding seed packs, the grow log, filters, family trees, importing a spreadsheet and keeping backups.
+- [Open the app](https://canna-arcana.com/app/): The seed inventory itself, with an optional sample vault.
+
+## Optional
+
+- [Source code on GitHub](https://github.com/dose2x/canna-arcana): Run your own copy, report issues.
