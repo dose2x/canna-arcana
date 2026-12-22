@@ -21,7 +21,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="app/fonts/fraunces-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="app/fonts/rubik-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=3">
+<link rel="stylesheet" href="css/site.css?v=4">
 <link rel="privacy-policy" href="https://canna-arcana.com/#privacy">
 <script type="application/ld+json">
 {
@@ -98,6 +98,17 @@
         </form>
       </figcaption>
     </figure>
+  </div>
+</section>
+
+<!-- The demo. Hosted here, not embedded, so no outside player loads. It downloads only when played. -->
+<section class="sec demo" id="demo" aria-labelledby="demoTitle">
+  <div class="wrap">
+    <h2 id="demoTitle">See it in 47 seconds</h2>
+    <video controls playsinline preload="none" width="1920" height="1080" poster="media/demo-poster.jpg" aria-label="Canna Arcana demo with on-screen captions and background music, no speech">
+      <source src="media/demo.mp4" type="video/mp4">
+      <a href="media/demo.mp4">Download the demo video</a>
+    </video>
   </div>
 </section>
 
@@ -268,7 +279,7 @@ python -m http.server 8000
   </div>
 </footer>
 
-<script src="app/js/art.js?v=46"></script>
+<script src="app/js/art.js?v=47"></script>
 <script src="js/site.js?v=3"></script>
 </body>
 </html>

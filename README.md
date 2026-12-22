@@ -67,6 +67,7 @@ index.html             the website's home page
 guide.html             the user guide
 css/site.css           the website's styles
 js/site.js             the website's interactive parts, and its LINKS block
+media/                 the demo video on the home page, and its still image
 favicon.svg            the website's icon
 
 app/index.html         the app
@@ -91,6 +92,7 @@ Canna Arcana was vibe-coded: designed by a person and built with [Claude Code](h
 - Typefaces: [Fraunces](https://github.com/undercasetype/Fraunces) by Undercase Type and [Rubik](https://github.com/googlefonts/rubik) by Hubert and Fischer. Both are under the SIL Open Font License (see `app/fonts/`).
 - Each reference lineage in `app/js/ancestors.js` names its source.
 - The look draws on tarot decks: numbered cards, gold frames, moons and stars, around real cannabis leaves and tiger-striped seeds.
+- The music in the demo video (`media/demo.mp4`) is a lo-fi trip-hop track by Musinova, from Pixabay. It stays under its own license and is not covered by this repository's MIT license.
 
 ## License
 

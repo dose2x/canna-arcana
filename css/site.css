@@ -98,6 +98,9 @@ p { margin: 0; text-wrap: pretty; }
 
 /* ---------- sections ---------- */
 .sec { padding: 104px 0; }
+.demo { padding-bottom: 0; }
+.demo h2 { text-align: center; }
+.demo video { display: block; width: min(1040px, 100%); height: auto; aspect-ratio: 16 / 9; margin: 36px auto 0; background: var(--night); border: 1px solid var(--gold); border-radius: 14px; }
 .sec.alt { background: var(--paper-2); }
 .sec.night { background: var(--night); color: var(--night-ink); }
 .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 56px; align-items: start; }
@@ -171,7 +174,7 @@ p { margin: 0; text-wrap: pretty; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .steps li::before { content: counter(s); font: 400 30px/1 var(--display); color: var(--gold-ink); }
 .steps p { color: var(--ink-2); }
-.selfhost { margin-top: 56px; display: grid; gap: 12px; }
+.selfhost { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .selfhost p { color: var(--ink-2); }
 .code { position: relative; background: var(--night); color: var(--night-ink); border-radius: 10px; padding: 18px 20px; margin-top: 6px; }
 .code pre { margin: 0; font: 400 14px/1.7 var(--mono); overflow-x: auto; }
@@ -272,7 +275,7 @@ p { margin: 0; text-wrap: pretty; }
 @media (max-width: 980px) {
   .nav { display: none; }
   .hdr-act { margin-left: auto; }
-  .hero-in, .split { grid-template-columns: 1fr; }
+  .hero-in, .split { grid-template-columns: minmax(0, 1fr); }
   .hero { padding-top: 48px; }
   .side-head { position: static; }
   .split { gap: 36px; }
